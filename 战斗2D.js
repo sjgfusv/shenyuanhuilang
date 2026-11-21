@@ -11653,6 +11653,34 @@
     }
 
     /**
+     * 直接跳到第 floor 层（作弊面板 / 开发者命令的「跳层」）
+     * ------------------------------------------------------------
+     * 与 gotoRoomByIndex 的区别：那个只换房间、层数原样；这个连**层**一起换。
+     * 宿主必须先把该层的房间规划下发（setFloorPlan），这里按新规划重取本层地图。
+     * 不做 nextFloor 的结算（不加金币、不扣深渊侵蚀）—— 调试用，别改玩家数值。
+     */
+    gotoFloorByIndex(floor) {
+      if (!this.running) return false;
+      var n = Math.max(1, Math.round(floor));
+      var map = this.makeFloorMap(n);
+      if (!map || !map.nodes || !map.nodes.length) return false;
+      this.floorMap = map;
+      this.floor = n;
+      this.roomNode = map.current;
+      // 与 nextFloor 对齐的本层状态（不清的话脉冲节拍 / 机制保底会带着旧层计数）
+      this._floorRoomsCleared = 0;
+      this._floorMechanicCount = 0;
+      this._floorMechanicKinds = {};
+      this._totemUsedFloor = false;
+      this.resetSkill(false);
+      this.pulseAt = this.time.now + this.pulseInterval();
+      this.refreshHud();
+      // 真正重建战场：落在第 0 间（buildLevel 会把 this.floor 对齐到 floorMap.floor）
+      if (this.mapOpen) this.closeMap();
+      return this.gotoRoomByIndex(0);
+    }
+
+    /**
      * 敌人属性：优先问宿主（经典公式），宿主没接就退回引擎内置曲线
      * 内置曲线保留原样：hp = def.hp×(1+0.2(f−1))、atk = def.atk×(1+0.15(f−1))
      *
@@ -19428,6 +19456,16 @@
       var s = state.scene;
       if (!s || !s.ready) return false;
       return s.gotoRoomByIndex(index);
+    },
+
+    /**
+     * 直接跳到第 floor 层（作弊面板 / 开发者命令的「跳层」）
+     * 宿主负责先把那一层的房间规划下发；这里重取本层地图并落在第 0 间。
+     */
+    gotoFloor: function (floor) {
+      var s = state.scene;
+      if (!s || !s.ready) return false;
+      return s.gotoFloorByIndex(floor);
     },
 
     /** 中途存档快照（宿主也可在任意时刻主动取；引擎自身不落盘） */

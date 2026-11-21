@@ -1532,6 +1532,55 @@ async function initExternalSync() {
 // ============================================================
 const CHEAT_PASSWORD = '114514';  // 作弊密码
 let cheatUnlocked = false;        // 是否已解锁
+
+// ------------------------------------------------------------
+// 2D 实时战斗的「下发通道」（作弊面板 / 开发者命令共用）
+// ------------------------------------------------------------
+// 2D 里英雄的数值活在**引擎侧**（场景里的英雄对象），内核的 state.player 只是存档副本；
+// 两边靠宿主的 pushStats / pushRelics / pushCursesEnv 对齐。
+// 任何"只写内核、不下发"的作弊路径，结果都是：DOM 上数字变了、画面里一点没变
+// （日志还写着"✅ 成功"）—— 这正是 P0-2 / P0-3 / P1-4 的共同根因。
+// 没在 2D 里时这些函数静默返回：回合制界面本来就是内核自己渲染的。
+function runtimeHost() {
+  return window.经典2D || null;
+}
+
+/** 现在是不是在 2D 实时战斗里（宿主的 active() = 已启用且已开局接管画面） */
+function inRealtimeBattle() {
+  const h = runtimeHost();
+  return !!(h && typeof h.active === 'function' && h.active());
+}
+
+/** 宿主的实时战斗作弊接口；不在 2D 里返回 null（**不弹提示**，命令与面板共用） */
+function runtimeCheatApi() {
+  const h = runtimeHost();
+  return (h && h.cheat) ? h.cheat : null;
+}
+
+/**
+ * 把内核数值下发给引擎（静默，随处可调）
+ * ⚠️ 这里不需要面板那种"先上限、后当前值"的顺序：宿主的 pushStats 把整份 payload
+ *    一次交给 engine.syncPlayer，引擎内部先应用 maxHp 再应用 hp，
+ *    所以不存在"把血设成 999 被旧上限截掉"的问题。
+ */
+function pushRuntimeStats() {
+  const h = runtimeHost();
+  if (!h || typeof h.pushStats !== 'function') return false;
+  try { return h.pushStats() !== false; } catch (e) { return false; }
+}
+
+/** 数值 + 遗物 + 诅咒 + 金币 全量下发（回滚这类"整份状态换掉"的场合用） */
+function pushRuntimeAll() {
+  const h = runtimeHost();
+  if (!h) return false;
+  try {
+    if (typeof h.pushStats === 'function') h.pushStats();
+    if (typeof h.pushRelics === 'function') h.pushRelics();
+    if (typeof h.pushCursesEnv === 'function') h.pushCursesEnv();
+    if (typeof h.syncPoints === 'function') h.syncPoints();
+    return true;
+  } catch (e) { return false; }
+}
 // 打开作弊面板
 // 打开作弊面板
 function openCheatModal() {
@@ -1581,6 +1630,12 @@ function openCheatModal() {
   //    后果不是"少填几个框"，而是 openCheatModal() 一进来就抛 ReferenceError，
   //    后面那句 `refs.cheatModal.classList.remove('hidden')` 永远执行不到 →
   //    **新版作弊面板根本打不开**。这正是第 8 条"作弊没有正确完整合并"的真身。
+
+  // ===== 实时战斗区（P0-1）=====
+  // 绑定（幂等：元素已绑过就跳过）+ 用引擎里的真实数值预填，
+  // 免得"打开面板看到空框、不知道当前是多少"。两条都必须在显示面板之前做完。
+  bindCheatRealtimeEvents();
+  fillCheatRealtimeInputs();
 
   refs.cheatModal.classList.remove('hidden');
   refs.cheatPasswordInput.focus();
@@ -1637,16 +1692,41 @@ function closeCheatModal() {
   }, 300);
 }
 
-// 填充遗物下拉
+// 遗物下拉当前用的池子（P1-3）：2D 里是宿主的池，回合制里退回内核旧池。
+// 面板按钮按下时按**下标**回查这张表，所以两个池子共用一套 DOM 也不用改按钮。
+let cheatRelicPool = [];
+
+/**
+ * 填充遗物下拉
+ * ------------------------------------------------------------
+ * P1-3：原来这里读的一直是内核旧遗物池（getRelicOptions()，17 项），
+ * 而 2D 战斗里的遗物效果由引擎按 id 结算 —— 旧池里那几件名字对不上，
+ * 「加了没效果」就是这么来的。现在 2D 下直接读宿主的池（window.经典2D.relicPool()），
+ * 与图鉴、`relic` 命令、奖励三选一同一份数据。
+ */
 function populateCheatRelicSelect() {
   const select = refs.cheatRelicSelect;
   if (!select) return;
   select.innerHTML = '';
-  const relics = getRelicOptions();
-  relics.forEach((relic, index) => {
+  const h = runtimeHost();
+  let pool = null;
+  // 只有**真的在 2D 实时战斗里**才切到宿主的池：回合制回退界面没有引擎，
+  // 那边能生效的是内核旧池（每件带 apply()），混用会让"加了没效果"换个地方重演。
+  if (inRealtimeBattle() && h && typeof h.relicPool === 'function') {
+    try { pool = h.relicPool(); } catch (e) { pool = null; }
+  }
+  if (Array.isArray(pool) && pool.length) {
+    cheatRelicPool = pool.map(r => ({ id: r.id, label: r.label, quality: r.quality, desc: r.desc }));
+  } else {
+    cheatRelicPool = getRelicOptions().slice();   // 回合制界面：沿用旧池
+  }
+  cheatRelicPool.forEach((relic, index) => {
     const option = document.createElement('option');
     option.value = index;
-    option.textContent = `${relic.label} (${relic.rarity === 'rare' ? '稀有' : '普通'})`;
+    const q = relic.quality === 'rare' ? '稀有'
+      : relic.quality === 'legendary' ? '传说'
+      : relic.quality === 'common' ? '普通' : '普通';
+    option.textContent = `${relic.label} (${q})`;
     select.appendChild(option);
   });
 }
@@ -1762,6 +1842,12 @@ function applyCheatStats() {
   state.vampireLevel = Math.max(0, parseInt(refs.cheatVampire.value) || 0);
 
   p.hp = Math.min(p.hp, p.maxHp);
+
+  // ===== 2D 实时战斗：必须下发（P0-2）=====
+  // 2D 里血条 / 攻击 / 护盾读的是**引擎侧英雄对象**，只写内核的话：
+  // 左上角 DOM 的 HUD 变了、战斗画面一点没变（实测 1.2s / 2.5s / 换房后都一样）。
+  // pushStats 会把整份数值交给引擎（内部先应用 maxHp 再应用 hp，不会被旧上限截掉）。
+  pushRuntimeStats();
 
   addLog('🔧 已通过作弊修改数值');
   showToast('✅ 数值已修改！');
@@ -1935,29 +2021,45 @@ function cheatAddRelic() {
   const select = refs.cheatRelicSelect;
   if (!select) return;
   const index = parseInt(select.value);
-  const relics = getRelicOptions();
-  if (index >= 0 && index < relics.length) {
-    const relic = relics[index];
+  const relic = cheatRelicPool[index];
+  if (!relic) return;
 
-    if (state.trial?.active) {
-      // 试炼模式：添加到 trial.relics 并手动应用效果
-      state.trial.relics.push({ ...relic });
-      applyTrialRelicEffect(relic);
-      addLog(`🔧 通过作弊获得遗物：${relic.label}（试炼）`);
-      showToast(`✅ 获得遗物：${relic.label}`);
-        saveGame();
-      return;
+  // ---------- 2D 实时战斗（P1-3）----------
+  // 遗物的效果活在引擎里（按 id 折算系数），所以必须委托宿主的 cheat.addRelic，
+  // 不能只往内核旧列表里塞一条 —— 那样只会"列表多了个名字、战斗里毫无变化"。
+  const c = runtimeCheatApi();
+  if (inRealtimeBattle() && c && typeof c.addRelic === 'function') {
+    const key = relic.label || relic.id;
+    if (c.addRelic(key)) {
+      addLog(`🔧 通过作弊获得遗物：${key}`);
+      showToast(`✅ 获得遗物：${key}`);
+      render();
+      renderRelics();
+      saveGame();
+    } else {
+      showToast(`⚠️ 没有获得「${key}」（已拥有，或引擎不认识这件遗物）`);
     }
-
-    // ---------- 经典模式 ----------
-    state.relics.push(relic);
-    relic.apply();
-    addLog(`🔧 通过作弊获得遗物：${relic.label}`);
-    showToast(`✅ 获得遗物：${relic.label}`);
-    render();
-    renderRelics();
-    saveGame();
+    return;
   }
+
+  if (state.trial?.active) {
+    // 试炼模式：添加到 trial.relics 并手动应用效果
+    state.trial.relics.push({ ...relic });
+    applyTrialRelicEffect(relic);
+    addLog(`🔧 通过作弊获得遗物：${relic.label}（试炼）`);
+    showToast(`✅ 获得遗物：${relic.label}`);
+      saveGame();
+    return;
+  }
+
+  // ---------- 经典回合制 ----------
+  state.relics.push(relic);
+  relic.apply();
+  addLog(`🔧 通过作弊获得遗物：${relic.label}`);
+  showToast(`✅ 获得遗物：${relic.label}`);
+  render();
+  renderRelics();
+  saveGame();
 }
 
 // 试炼模式下应用增益效果（根据 bonusId 手动映射）
@@ -2204,6 +2306,8 @@ function cheatAddBonus() {
     if (!state.bonuses.some(b => b.title === bonus.title)) {
       state.bonuses.push(mockBonus);
     }
+    // 2D 里增益改的也是内核数值，必须补一次下发，否则"有 toast、画面没变化"（P0-2 同源）
+    pushRuntimeStats();
     addLog(`🔧 通过作弊获得增益：${bonus.title}`);
     showToast(`✅ 获得增益：${bonus.title}`);
     render();
@@ -2433,6 +2537,11 @@ function bindAllEvents() {
           });
       }
   }
+
+  // ===== 作弊面板：实时战斗区（P0-1）=====
+  // 「开始游戏」走的是 initGame → bindAllEvents()，从不经过 rebindCheatEvents()，
+  // 所以这两处"每次开局必经"的地方必须自己把实时区绑上（函数本身幂等，重复调无害）。
+  bindCheatRealtimeEvents();
 }
 // ============================================================
 // 重新绑定作弊面板事件
@@ -2540,17 +2649,24 @@ function rebindCheatEvents() {
  * 实时战斗区的绑定（P4）
  * 全部委托给宿主的 window.经典2D.cheat —— 内核不直接碰 2D 引擎的内部状态，
  * 这样"哪些作弊项在实时模式下真的有效"只有一处实现，不会两边漂移。
+ *
+ * ⚠️ 幂等（P0-1）：原来这段是 rebindCheatEvents() 的最后一行，而 rebindCheatEvents()
+ *    只在**读档/建新档**的四条路径里被调用 —— 「开始游戏」走 initGame → bindAllEvents()，
+ *    从不经过它，于是实时区的三个控件永远没有监听器（点「应用」无反应、勾「无敌」不无敌）。
+ *    现在改成"谁都可以调、调几次都只绑一次"：
+ *      · 元素已绑过（dataset.cheatBound）→ 直接跳过，重复调用不会重置勾选框状态；
+ *      · 元素不存在 → 静默跳过（防御，不在老 DOM 上报错）。
+ *    调用点：bindAllEvents()（每次开局必经）+ rebindCheatEvents()（读档）+ openCheatModal()。
  */
 function bindCheatRealtimeEvents() {
-  function rb(id, ev, fn) {
+  function once(id, ev, fn) {
     const el = document.getElementById(id);
-    if (!el) return;
-    const nl = el.cloneNode(true);
-    el.parentNode.replaceChild(nl, el);
-    nl.addEventListener(ev, fn);
+    if (!el || el.dataset.cheatBound === '1') return;
+    el.dataset.cheatBound = '1';
+    el.addEventListener(ev, fn);
   }
-  rb('cheatRtApply', 'click', applyCheatRealtime);
-  rb('cheatRtClearCurses', 'click', function () {
+  once('cheatRtApply', 'click', applyCheatRealtime);
+  once('cheatRtClearCurses', 'click', function () {
     const c = realtimeCheat();
     if (!c) return;
     c.clearCurses();
@@ -2558,9 +2674,12 @@ function bindCheatRealtimeEvents() {
     renderLog();
     showToast('已清除所有诅咒');
   });
-  rb('cheatRtGod', 'change', function () {
+  once('cheatRtGod', 'change', function () {
     const c = realtimeCheat();
-    if (!c) return;
+    if (!c) {
+      this.checked = false;   // 实时战斗没开：别让勾选框显示"已开"骗人
+      return;
+    }
     const on = c.god(this.checked);
     addLog('（作弊）无敌：' + (on ? '开' : '关'));
     renderLog();
@@ -2614,8 +2733,36 @@ function applyCheatRealtime() {
   renderLog();
   render();
   saveGame();
+  // 应用后把勾选框与引擎对齐（无敌可能被 god2d / 别处改过）
+  fillCheatRealtimeInputs();
   showToast('实时战斗改动已应用');
 }
+
+/**
+ * 用引擎里的**真实数值**预填实时战斗区的输入框
+ * ------------------------------------------------------------
+ * 原来是空框：打开面板看不出当前是多少，改完也没法和画面核对。
+ * 层数 / 房号故意不预填 —— 那是"传送"输入框，预填当前值毫无意义，
+ * 反而会让「应用」一按就把人从当前房间重新传一遍。
+ */
+function fillCheatRealtimeInputs() {
+  const c = runtimeCheatApi();
+  if (!c) return;
+  let s = null;
+  try { s = c.snapshot(); } catch (e) { s = null; }
+  if (!s) return;
+  const set = (id, v) => {
+    const el = document.getElementById(id);
+    if (el && v != null) el.value = v;
+  };
+  set('cheatRtHp', s.hp);
+  set('cheatRtMaxHp', s.maxHp);
+  set('cheatRtShield', s.shield);
+  set('cheatRtAttack', s.attack);
+  const god = document.getElementById('cheatRtGod');
+  if (god) god.checked = !!s.god;
+}
+
 // 加载游戏（从当前活跃槽位加载）
 /**
  * 通知 2D 宿主：本局已经换了（切换存档 / 重置槽位 / 导入存档）
@@ -8395,7 +8542,7 @@ function renderChangelog() {
         '新增随机事件打抱不平，商队护送',
         '大量购买商品时合并渲染，防止卡死',
         '修复部分已知问题',
-        '由于技术原因，部分设备在层级进度中环境效果无法显示，河神与清言、大肥鱼等众多大佬讨论了2个小时也没解决，向你们道歉，移动端目前可在进入下一层时在战斗日志中查看当前环境效果'
+        '由于技术原因，部分设备在层级进度中环境效果无法显示，作者与嘎啦嘛、大肥鱼等众多大佬讨论了2个小时也没解决，向你们道歉，移动端目前可在进入下一层时在战斗日志中查看当前环境效果'
       ]
     },
     {
@@ -8662,6 +8809,24 @@ function renderChangelog() {
         '数值滚动字幕也进了「按键自定义」：设置 →「2D 战斗按键自定义」里多一个「数值字幕」单元，可以整组拖动 / 缩放 / 调透明度 / 隐藏，与面板按钮同一份配置、同一套保存。空字幕在编辑器里会显示四行示例（否则文本没有包围盒、点都点不到），退出后自动清掉；拖好的位置在换层、转屏、环境面板重排之后都保持，字幕刷新也不会把它弹回默认位置',
         '自定义布局的缩放不再发糊：原来只对**被缩放的顶层对象**重设文字分辨率，属性面板 / 环境面板 / 数值字幕这类 Container 里的文字没跟着重设，放大就是把一张小图拉大（玩家截图：「暴伤 170 → 175」发虚）。现在递归进容器逐个重设，缩回 100% 时再退回去',
         '测试/房间节奏测试.js 修好（3.0 换掉房间长度公式后正则抽不到 base，脚本直接抛错），改成正则抽新式 + 从源码抽 TOWER 常量；竖塔壳验证台四处随机抖动断言修掉（113 → 133 项），通道验证台补字幕断言（61 → 67 项）'
+      ]
+    },
+    {
+      version:'3.0.3',
+      date:'作弊面板终于真生效 · 开发者控制台不再「假成功」',
+      changes:[
+        '修掉作弊面板最要命的一处：实时战斗区的三个控件（应用 / 无敌 / 清除所有诅咒）根本没有监听器 —— 「开始游戏」走的是开局必经的绑定入口，而这段绑定写在只有读档 / 建新档才会经过的路径里。现在两处都绑（幂等，重复调用不会重置勾选框），打开面板还会用引擎里的真实数值预填四个输入框、把无敌勾选框对齐引擎状态',
+        '面板「修改数值」原来只改内核：左上角 HUD 的数字变了，战斗里的血条 / 攻击力 / 护盾一动不动（实测改成 100 / 120 / 攻 31 后 1.2 秒、2.5 秒、换房之后都还是原值）。现在改完立刻下发给引擎，换房与读档都保持；「获取增益」同一个毛病一并修好',
+        'heal 只写内核（日志"已恢复满血"、引擎血 3 → 3）；god 把内核写成 9999 / 999 —— 内核是存档来源，一旦保存，下次读档会把 9999 灌进引擎。现在 heal 真回满（3 → 上限），god 在实时战斗里只切引擎自己的无敌开关，一个数值都不改（god2d 同一条路）',
+        'tp 只改数据不换画面（日志"已跳转到第 5 层"，引擎楼层与怪还是第 1 层的）。现在与 floor 命令合并成同一条实现，并在引擎侧补了跳层入口：重取本层地图 → 重建战场 → 落在第 0 间。floor 也顺带从"数据跳了、房间没跳"变成真跳',
+        'add 加的是旧遗物池（只进列表、引擎系数不变），而 relic 才是真的 —— 同一件事两个命令，一个真一个假。现在两条命令合并成同一实现；作弊面板的「获取遗物」下拉改读 2D 池（17 项旧池 → 27 项），加任意一件都能在引擎里看到系数变化',
+        'rollback 只回滚内核（快照时血 84 → 改成 2 → 回滚后画面仍是 2）。现在回滚（含快照列表里的「↺」）补一次全量下发：血 / 攻 / 盾 / 遗物 / 诅咒 / 金币都与快照一致',
+        '清掉一批"假成功"：spawn / kill / battle 操作的是回合制那套战斗数据，event / speed 改的是回合制的房间与 DOM 动画 —— 在实时战斗里必然无效，却都打一句 ✅。现在明确提示"只对回合制有效"并给出替代做法（换房用 room、换层用 floor、查数值用 rtdebug），快速工具栏里那个必然无效的「秒杀」按钮一并移除',
+        'help 敲完看不到命令列表（列表是 info 级、被日志过滤，要等下一次重绘才"涌出来"），ending 未达标时一句提示都没有。现在两者都始终显示，ending 还会写清"需要第 N 层 / 现在第几层 / 可先 floor N"',
+        'Ctrl+Shift+D 关掉开发者模式后所有快捷键失效（关闭时把 keydown 监听一起删了，而"再按一次打开"本身就依赖它）。现在监听装一次、常驻，关掉再按就能回来，Ctrl+Shift+C / M 也恢复，不用刷新页面',
+        '作弊面板密码层加一行说明：这道密码只是防误触（明写在前端源码里），不构成安全门槛',
+        '顺带修掉实时战斗区最后一行的排版：「应用 / 清除所有诅咒」复用了竖排的输入框样式却没改回横排，两个按钮各占一整行、第二个还被挤出面板外 —— 现在同一行内平分宽度',
+        '验证：3.0总回归 367 / 通道验证台 67 / 竖塔壳 148 全绿；作弊面板四块 + 全部开发者命令扫一遍，控制台错误 0 条'
       ]
     }
   ];
@@ -11139,8 +11304,8 @@ function initDevMode() {
   // 注册命令
   registerDevCommands();
   
-  // 绑定快捷键
-  document.addEventListener('keydown', devKeyHandler);
+  // 绑定快捷键（只装一次、常驻；关闭开发者模式时**不**卸载，见 installDevKeyHandler）
+  installDevKeyHandler();
   
   // 开始监控
   if (DEV_MODE.monitorOpen) {
@@ -11182,9 +11347,9 @@ function destroyDevMode() {
   const badge = document.getElementById('devBadge');
   if (badge) badge.remove();
   
-  // 移除键盘监听
-  document.removeEventListener('keydown', devKeyHandler);
-  
+  // 键盘监听**不卸载**：Ctrl+Shift+D 要靠它把开发者模式重新打开（P2-3）。
+  // 关闭之后由 devKeyHandler 自己判断"没启用时只认 Ctrl+Shift+D"。
+
   DEV_MODE.enabled = false;
   updateDevButtonState();
 }
@@ -11255,10 +11420,11 @@ function createDevUI() {
   
   // 快速操作工具栏
   if (!document.getElementById('devToolbar')) {
+    // P1-2：「秒杀」按钮已移除 —— 它走的是回合制的 state.combat，2D 里必然无效，
+    //        留着只会让人以为"点了没反应"。满血 / 无敌 / 回1层 在 2D 里都走真引擎接口。
     const toolbarHTML = `
       <div class="dev-toolbar" id="devToolbar">
         <button class="success" data-cmd="heal">❤️ 满血</button>
-        <button class="danger" data-cmd="kill">💀 秒杀</button>
         <button data-cmd="god">🛡️ 无敌</button>
         <button data-cmd="monitor">📊 监控</button>
         <button data-cmd="console">💻 控制台</button>
@@ -11284,8 +11450,6 @@ function createDevUI() {
           executeDevCommand('god');
         } else if (cmd === 'heal') {
           executeDevCommand('heal');
-        } else if (cmd === 'kill') {
-          executeDevCommand('kill');
         } else if (cmd === 'snapshot') {
           executeDevCommand('snapshot');
         } else if (cmd === 'rollback') {
@@ -11413,13 +11577,15 @@ function registerDevCommands() {
   // help - 显示帮助
   registerDevCommand('help', '显示所有命令', () => {
     const cmds = Object.keys(DEV_MODE.commands);
-    devLog('可用命令:', 'info');
+    // P2-1：命令列表原来是 info 级，被日志开关过滤掉了 —— 敲完 help 只看到自己的回显，
+    // 后面某条命令触发重绘时才"一次性涌出来"。改成 command 级（始终显示）。
+    devLog('可用命令:', 'command');
     cmds.forEach(name => {
       const cmd = DEV_MODE.commands[name];
-      devLog(`  ${name} ${cmd.usage || ''} - ${cmd.description}`, 'info');
+      devLog(`  ${name} ${cmd.usage || ''} - ${cmd.description}`, 'command');
     });
   });
-  
+
   // tp <层数> - 跳转到指定层
   registerDevCommand('tp', '跳转到指定层: tp <层数>', (args) => {
     const floor = parseInt(args[0]);
@@ -11427,7 +11593,22 @@ function registerDevCommands() {
       devLog('❌ 请输入有效层数 (1-999)', 'error');
       return;
     }
-    
+
+    // ===== 2D 实时战斗：委托给宿主的 gotoFloor（P1-1）=====
+    // 原来这里走的是回合制那套（state.floor + generateFloorRooms + enterCurrentRoom），
+    // 2D 里画面由引擎接管，内核改完数据什么都不动 —— 日志"已跳转到第 5 层"、
+    // 引擎 floor 仍 1、怪还是原来那批。和 `floor` 命令合并成同一条实现。
+    const c = runtimeCheatApi();
+    if (c && inRealtimeBattle()) {
+      if (!c.gotoFloor(floor)) {
+        devLog('❌ 跳层失败：实时战斗未就绪（引擎还没接管画面）', 'error');
+        return;
+      }
+      devLog(`✅ 已跳转到第 ${floor} 层（房间已重建）`, 'command');
+      render();
+      return;
+    }
+
     // 重置楼层相关状态
     state.floor = floor;
     state.roomIndex = 0;
@@ -11453,7 +11634,15 @@ function registerDevCommands() {
   });
   
     // spawn <类型> <层数> - 生成敌人，可指定层数
-  registerDevCommand('spawn', '生成敌人: spawn <类型> [层数] (支持: 黑暗爪牙,骷髅骑兵,精英守卫,死尸,岩浆行者,影窃,影附身,影魅,死灵法师,层主,影之皇,镜像怪,复制法师,咕咕嘎嘎)', (args) => {
+  registerDevCommand('spawn', '生成敌人（仅回合制）: spawn <类型> [层数] (支持: 黑暗爪牙,骷髅骑兵,精英守卫,死尸,岩浆行者,影窃,影附身,影魅,死灵法师,层主,影之皇,镜像怪,复制法师,咕咕嘎嘎)', (args) => {
+      // ===== 2D 实时战斗：明确不支持（P1-2）=====
+      // 这条命令生成的是**回合制**敌人（state.combat 那套数据结构），而 2D 的敌人活在引擎里，
+      // 引擎目前没对外开"刷怪"接口。原来它会打一句"✅ 已生成"，然后场上数量一动不动 ——
+      // 假成功比报错更难查。这里直接说清楚，别再造幽灵敌人。
+      if (inRealtimeBattle()) {
+          devLog('❌ spawn 只对回合制有效：实时战斗的敌人由引擎按房间规划生成，目前没有对外开放的刷怪接口。换房 / 换层请用 room / floor。', 'error');
+          return;
+      }
       const typeInput = args[0] || 'enemy';
       const floorArg = parseInt(args[1]);
       const targetFloor = !isNaN(floorArg) && floorArg >= 1 ? floorArg : state.floor;
@@ -11874,18 +12063,46 @@ function registerDevCommands() {
   });
   
   // add <遗物名> - 添加遗物
-  registerDevCommand('add', '添加遗物: add <遗物名>', (args) => {
-    const name = args.join(' ');
+  registerDevCommand('add', '添加遗物: add <遗物名>（2D 与 relic 同一条实现）', (args) => {
+    const name = args.join(' ').trim();
     if (!name) {
       devLog('❌ 请指定遗物名称', 'error');
       return;
     }
+    // name 允许逗号分隔多件（与 relic 命令一致）
+    const names = name.split(/[，,;；|]/).map(x => x.trim()).filter(Boolean);
+
+    // ===== 2D 实时战斗（P1-3）=====
+    // 原来 add 用的是**旧遗物池**（getRelicOptions），只往 state.relics 里塞一条并调
+    // relic.apply() —— 2D 里遗物效果由引擎按 id 折算，于是"同一个东西两个命令，
+    // relic 真、add 假"。这里直接和 relic 命令合并成同一条实现。
+    const c = runtimeCheatApi();
+    if (inRealtimeBattle() && c && typeof c.addRelic === 'function') {
+      let ok = 0;
+      names.forEach(n => { if (c.addRelic(n)) ok += 1; });
+      if (ok) {
+        devLog(`✅ 添加遗物 ${ok}/${names.length} 件（引擎已生效）`, 'command');
+        render();
+        renderRelics();
+      } else {
+        devLog(`❌ 未找到遗物: "${name}"（检查名称是否正确，或该遗物已拥有）`, 'error');
+      }
+      return;
+    }
+
+    // ===== 回合制界面：沿用旧池 =====
     const relics = getRelicOptions();
-    const matched = relics.find(r => r.label.includes(name));
-    if (matched) {
-      state.relics.push(matched);
-      matched.apply();
-      devLog(`✅ 添加遗物: ${matched.label}`, 'command');
+    let ok = 0;
+    names.forEach(n => {
+      const matched = relics.find(r => r.label.includes(n));
+      if (matched) {
+        state.relics.push(matched);
+        matched.apply();
+        ok += 1;
+      }
+    });
+    if (ok) {
+      devLog(`✅ 添加遗物 ${ok}/${names.length} 件`, 'command');
       render();
       renderRelics();
     } else {
@@ -11930,10 +12147,17 @@ function registerDevCommands() {
   });
   
   // speed <倍数> - 动画加速
-  registerDevCommand('speed', '动画加速: speed <倍数> (0.5-5)', (args) => {
+  registerDevCommand('speed', '动画加速（仅回合制）: speed <倍数> (0.5-5)', (args) => {
     const speed = parseFloat(args[0]);
     if (isNaN(speed) || speed < 0.5 || speed > 5) {
       devLog('❌ 请输入有效倍数 (0.5-5)', 'error');
+      return;
+    }
+    // P1-7：这条命令改的是 DOM 里飘字 / 横幅 / 徽章的动画时长，2D 里这些元素一个都没有
+    //（实测 0 个），所以原来那句"✅ 已设为 3x"是无法验证的假成功。实时战斗的节拍
+    // 由引擎自己的脉冲曲线控制，没有开放时间缩放。
+    if (inRealtimeBattle()) {
+      devLog('⚠️ 实时战斗的节拍由引擎自己控制（脉冲曲线），动画加速只对回合制界面生效。', 'warn');
       return;
     }
     DEV_MODE.speedMultiplier = speed;
@@ -11945,7 +12169,13 @@ function registerDevCommands() {
   });
   
   // kill - 秒杀当前敌人
-  registerDevCommand('kill', '秒杀当前敌人', () => {
+  registerDevCommand('kill', '秒杀当前敌人（仅回合制）', () => {
+      // P1-2：2D 的敌人活在引擎里，没有 state.combat；原来这里只会说"没有进行中的战斗"，
+      // 而 spawn 之后又能"秒杀"一个只存在于数据里的幽灵敌人 —— 现在直接说清楚。
+      if (inRealtimeBattle()) {
+          devLog('❌ kill 只对回合制有效：实时战斗里没有 state.combat。引擎暂未开放"秒杀 / 刷怪"的调试接口。', 'error');
+          return;
+      }
       if (!state.combat || !state.combat.enemy) {
           devLog('❌ 没有进行中的战斗', 'error');
           return;
@@ -11977,14 +12207,34 @@ function registerDevCommands() {
   // heal - 满血
   registerDevCommand('heal', '恢复满血', () => {
     state.player.hp = state.player.maxHp;
+    // P0-3：2D 里血条读的是引擎里的英雄对象，只写内核 → 日志成功、画面不动。
+    pushRuntimeStats();
     devLog(`✅ 已恢复满血`, 'command');
     render();
+    saveGame();
   });
   
   // god - 无敌模式
   registerDevCommand('god', '切换无敌模式', () => {
+    // ===== 2D 实时战斗：委托引擎的真无敌（P0-3）=====
+    // 原来的做法是把内核写成 9999/999 —— 而内核是**存档来源**，一旦保存，
+    // 下次读档会把 9999 灌进引擎。引擎本来就有真正的无敌开关（god2d 用的同一个），
+    // 所以 2D 下这里只切那个开关，一个数值都不改。
+    const engine = window.战斗2D;
+    if (inRealtimeBattle() && engine && typeof engine.setGodMode === 'function') {
+      const on = !(typeof engine.isGodMode === 'function' && engine.isGodMode());
+      engine.setGodMode(on);
+      DEV_MODE.godMode = on;    // 老标记跟着走，免得监控面板 / 别处读到不一致的值
+      devLog(`✅ 实时战斗无敌已${on ? '开启' : '关闭'}（与 god2d 同一条路，不改数值）`, 'command');
+      const box = document.getElementById('cheatRtGod');
+      if (box) box.checked = on;
+      return;
+    }
+
+    // ===== 回合制界面（回退路径）=====
+    // 没有 2D 引擎时只能靠数值兜底 —— 这也是老行为，保留但不再假装"2D 也有效"。
     DEV_MODE.godMode = !DEV_MODE.godMode;
-    devLog(`✅ 无敌模式已${DEV_MODE.godMode ? '开启' : '关闭'}`, 'command');
+    devLog(`✅ 无敌模式已${DEV_MODE.godMode ? '开启' : '关闭'}（回合制数值兜底）`, 'command');
     if (DEV_MODE.godMode) {
       state.player.maxHp = 9999;
       state.player.hp = 9999;
@@ -12034,15 +12284,24 @@ function registerDevCommands() {
     // 快照是 JSON 深拷贝，函数在里面同样会丢
     restoreHeroSkillBinding(state.hero);
     restoreHeroSkillBinding(state.trial && state.trial.hero);
+    // P1-4：回滚只覆盖了内核，2D 的战场数值活在引擎里 —— 不补下发的话
+    // "已回滚到快照 #1"而画面里血 / 攻 / 遗物 / 诅咒全是回滚前那份。
+    pushRuntimeAll();
     devLog(`⏪ 已回滚到快照 #${DEV_MODE.snapshots.length} (${snapshot.time})`, 'command');
     render();
     renderRelics();
   });
   
   // event <关键词> [auto] 命令
-  registerDevCommand('event', '触发指定事件或房间: event <关键词> [auto] (支持: 事件名, rest, treasure, shop)', (args) => {
+  registerDevCommand('event', '触发指定事件或房间（仅回合制）: event <关键词> [auto] (支持: 事件名, rest, treasure, shop)', (args) => {
     const keyword = args[0];
     const auto = args[1] === 'auto';
+    // P1-6：2D 的休整 / 商店 / 宝箱由引擎自己的房间目标处理，回合制的 resolveEvent() 在那边
+    // 完全没入口 —— 原来会打一句"✅ 已触发 rest 房间"而房间纹丝不动。明确说不支持。
+    if (inRealtimeBattle()) {
+      devLog('❌ event 只对回合制有效：实时战斗的房间类型由楼层规划决定。换房请用 room <序号>，换层用 floor <层数>。', 'error');
+      return;
+    }
     if (!keyword) {
       devLog('❌ 请输入事件关键词或房间类型 (rest, treasure, shop)', 'error');
       return;
@@ -12086,8 +12345,14 @@ function registerDevCommands() {
     }
   });
   
-  // battle <生命> <攻击> <荆棘> <闪避> <吸血> <连击> <暴击率> <暴击伤害> <减伤>- 设置敌人属性
-  registerDevCommand('battle', '设置敌人属性: battle <生命> <攻击> <荆棘> <闪避> <吸血> <连击> <暴击率> <暴击伤害> [减伤]', (args) => {
+  // battle <生命> <攻击> ...- 设置敌人属性
+  registerDevCommand('battle', '设置敌人属性（仅回合制）: battle <生命> <攻击> <荆棘> <闪避> <吸血> <连击> <暴击率> <暴击伤害> [减伤]', (args) => {
+    // P1-2：改的是 state.combat.enemy（回合制战斗对象）。2D 的敌人活在引擎里，
+    // 原来那句"❌ 没有进行中的战斗"会让人以为是自己没进战斗，其实是命令不适用。
+    if (inRealtimeBattle()) {
+      devLog('❌ battle 只对回合制有效：实时战斗的敌人属性由引擎按难度 / 层数下发。查当前数值请用 rtdebug。', 'error');
+      return;
+    }
     if (!state.combat || !state.combat.enemy) {
       devLog('❌ 没有进行中的战斗', 'error');
       return;
@@ -12219,8 +12484,13 @@ function registerDevCommands() {
 
   registerDevCommand('ending', '直接触发结局面板（不看楼层上限）', () => {
     const h = window.经典2D;
-    if (!h || typeof h.checkEnding !== 'function') return devLog('宿主未加载');
-    devLog(h.checkEnding() ? '已打开结局面板' : '当前条件不满足（或未到楼层上限）');
+    if (!h || typeof h.checkEnding !== 'function') return devLog('❌ 宿主未加载（实时战斗未启动）', 'error');
+    if (h.checkEnding()) return devLog('✅ 已打开结局面板', 'command');
+    // P2-2：没达标时原来一行提示都没有（提示是 info 级被过滤）。现在说清缺什么、怎么补。
+    const limit = (typeof h.getFloorLimit === 'function') ? h.getFloorLimit() : null;
+    const cur = state.floor || 1;
+    devLog(`⚠️ 当前条件不满足：结局面板需要打到第 ${limit != null ? limit : '?'} 层（现在第 ${cur} 层）。`
+      + (limit != null && cur < limit ? `可先 floor ${limit} 再试。` : ''), 'warn');
   });
 
   registerDevCommand('relics', '列出本局已有遗物与诅咒', () => {
@@ -12338,16 +12608,40 @@ function executeDevCommand(input) {
   }
 }
 
+// ===== 安装快捷键监听（只装一次、常驻）=====
+/**
+ * Ctrl+Shift+D 是"重新打开开发者模式"的**唯一**快捷键，所以它依赖的监听器必须常驻。
+ * ------------------------------------------------------------
+ * 原实现：initDevMode 里 addEventListener，destroyDevMode 里 removeEventListener ——
+ * 于是按一次 Ctrl+Shift+D 关掉开发者模式的同时，把"再按一次就能打开"的那条监听
+ * 也一起删了：关得掉、开不回来，Ctrl+Shift+C / M 也跟着全废（P2-3）。
+ * 现在监听只在"曾启用过开发者模式"之后装一次，永不卸载；
+ * 具体的开关判断交给 devKeyHandler 自己（没启用时只认 Ctrl+Shift+D 那一条）。
+ *
+ * ⚠️ 故意**不**在 initDevModeSystem 里无条件安装：那会让普通玩家在没有任何入口的
+ *    情况下也能用快捷键把开发者模式敲开，与 ?dev=true / 侧边栏入口的设计不符。
+ */
+function installDevKeyHandler() {
+  if (window._devKeyBound) return;
+  window._devKeyBound = true;
+  document.addEventListener('keydown', devKeyHandler);
+}
+
 // ===== 键盘快捷键处理 =====
 function devKeyHandler(e) {
-  // Ctrl+Shift+D 切换开发者模式
+  // Ctrl+Shift+D 切换开发者模式（常驻，见 installDevKeyHandler）
   if (e.ctrlKey && e.shiftKey && (e.key === 'd' || e.key === 'D')) {
     e.preventDefault();
-    // 从侧边栏触发切换
+    // 从侧边栏触发切换（没有按钮时兜底直接切）
     const btn = document.getElementById('devModeButton');
     if (btn) btn.click();
+    else toggleDevMode();
     return;
   }
+
+  // 其余快捷键只在开发者模式启用时生效：
+  // 控制台 / 监控面板的元素在关闭时已被移除，此时按快捷键只会制造空转。
+  if (!DEV_MODE.enabled) return;
   
   // Ctrl+Shift+C 切换控制台
   if (e.ctrlKey && e.shiftKey && (e.key === 'c' || e.key === 'C')) {
@@ -12481,6 +12775,8 @@ function restoreDevSnapshot(index) {
   // 快照是 JSON 深拷贝，函数在里面同样会丢
   restoreHeroSkillBinding(state.hero);
   restoreHeroSkillBinding(state.trial && state.trial.hero);
+  // 与 rollback 命令同一条理：回滚只覆盖内核，2D 的战场要补一次下发（P1-4）
+  pushRuntimeAll();
   devLog(`⏪ 已回滚到快照 #${index+1} (${snapshot.time})`, 'command');
   render();
   renderRelics();

@@ -2840,9 +2840,16 @@
         pushCursesEnv();
         return true;
       },
-      /** 跳层：副作用与 onFloor 完全一致（重生成房间 / 重掷环境 / 下发规划 / 重建地图） */
+      /**
+       * 跳层：副作用与 onFloor 完全一致（重生成房间 / 重掷环境 / 下发规划 / 重建地图）
+       * ------------------------------------------------------------
+       * ⚠️ 光改内核 + 重发规划**不够**（P1-5 实测）：引擎自己的 this.floor 与房间图
+       *    还是旧层的，于是"日志说跳到第 5 层、人还在第 1 层打第 1 层的怪"。
+       *    所以最后必须让引擎按新规划重取本层地图，并真的走进第 0 间房 ——
+       *    跳层的语义是"人已经站在第 N 层"，不是"存档里的层数改成 N"。
+       */
       gotoFloor: function (n) {
-        var s = S(), k = kernel();
+        var s = S(), k = kernel(), e = engine();
         if (!s || !k) return false;
         var floor = Math.max(1, Math.round(n));
         s.floor = floor;
@@ -2852,9 +2859,15 @@
         s.heroSkillUsed = false;
         s._riftDoneThisFloor = false;
         pushFloorPlan();
-        rebuildEngineMap();
         pushPulseProfile();
         pushCursesEnv();
+        if (e && typeof e.gotoFloor === 'function') {
+          // 引擎侧入口：重取 floorMap → 重建战场 → 落在第 0 间
+          if (!e.gotoFloor(floor)) return false;
+        } else {
+          // 老引擎没有跳层入口：至少把地图换成新规划（原有行为，至少不倒退）
+          rebuildEngineMap();
+        }
         k.addLog('（作弊）跳到第 ' + floor + ' 层。');
         return true;
       },
@@ -2885,6 +2898,9 @@
     getFloorLimit: function () { return floorLimit(S() || {}); },
     pushStats: pushStats,
     pushRelics: pushRelics,
+    /* 内核回滚快照 / 作弊改诅咒之后要重新下发 —— 导出这一条，
+       否则内核只能"改数据"，画面里的诅咒与环境还是旧的（P1-4）。 */
+    pushCursesEnv: pushCursesEnv,
     pushFloorPlan: pushFloorPlan,
     debug: debug,
     /* 3.0：验收脚本要直接验"经济 / 变化对比"这几条纯函数，

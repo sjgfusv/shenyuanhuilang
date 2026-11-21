@@ -1290,6 +1290,16 @@ button:disabled {
     line-height: 1.6;
 }
 
+/* 密码层脚注（P2-4）：说明这道门只是防误触，不是安全措施 */
+.cheat-password-note {
+    margin-top: 14px;
+    color: var(--muted);
+    opacity: 0.7;
+    text-align: center;
+    font-size: 0.72rem;
+    line-height: 1.5;
+}
+
 /* 密码输入行 */
 .cheat-password-row {
     display: flex;
@@ -6626,9 +6636,13 @@ a,
       最便宜、也最容易被整片跳过的一处。
    ============================================================ */
 .cheat-grid-wide { grid-column: span 2; }
+/* ⚠️ 必须显式写上 flex-direction: row —— .cheat-stat-item 是 column（每个输入框
+   一行「标签在上、框在下」），这里复用了同一个 class，不覆盖就会变成"竖着一列"：
+   实测「应用 / 清除所有诅咒」各占一整行、还被挤出面板外。 */
 .cheat-inline-row {
     grid-column: span 2;
     display: flex;
+    flex-direction: row;
     gap: 8px;
     align-items: center;
     flex-wrap: wrap;
@@ -6641,6 +6655,15 @@ a,
     cursor: pointer;
 }
 .cheat-check input[type="checkbox"] { width: auto; margin: 0; }
+/* 「应用 / 清除所有诅咒」在同一个 flex 行里：.cheat-apply-btn 本身是 width:100%
+   （给别的区块整行用的），直接放进 flex 行会各占满一行、把第二个按钮挤出面板外
+   （实测：面板宽 560，两个按钮各 426 → 「清除所有诅咒」被裁掉了）。
+   这里只把这一行的按钮改成"平分剩余宽度"。 */
+.cheat-inline-row .cheat-apply-btn {
+    width: auto;
+    flex: 1 1 0;
+    min-width: 0;
+}
 .cheat-apply-btn.danger { background: var(--danger); }
 .cheat-apply-btn.danger:hover { background: #ff7590; }
 
