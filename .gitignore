@@ -78,3 +78,7 @@ desktop.ini
 
 # Cloudflare 部署缓存（2026-11-26 · 3.1 返工）：别让它被 git add -A 带进仓库
 .wrangler/
+
+# 工作助手缓存（2026-11-29 · 3.1.2）
+.workbuddy/
+.workbuddy-ai/
