@@ -3,7 +3,7 @@
   "short_name": "深渊回廊",
   "description": "深渊回廊 —— 纯前端零构建的横版实时动作 Roguelike",
   "lang": "zh-CN",
-  "start_url": "./主界面.html",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "display_override": ["fullscreen", "standalone"],
