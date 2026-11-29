@@ -20,10 +20,10 @@
     <meta name="format-detection" content="telephone=no" />
     <link rel="manifest" href="manifest.webmanifest" />
     <title>深渊回廊</title>
-    <link rel="stylesheet" href="css/主样式.css?v=20261128-311d" />
+    <link rel="stylesheet" href="css/主样式.css?v=20261129-312" />
     <!-- defer：音频引擎是 43 KB，不阻塞首屏渲染；defer 脚本按文档顺序执行，
          它在 <head> 里最靠前，所以仍会先于 js/ 下的全部模块跑完 —— 时序与原来一致。 -->
-    <script src="js/资源/音频.js?v=20261128-311d" defer></script>
+    <script src="js/资源/音频.js?v=20261129-312" defer></script>
   </head>
   <body>
     <!-- ===== 全局特效层 ===== -->
@@ -969,11 +969,30 @@
   (function () {
     'use strict';
 
+    // 2D 表现层 17 块（3.1.2：原来那一个 2.6 万行的 战斗2D.js）。
+    // ⚠️ 顺序即依赖：引擎壳 定义 class 与状态容器，其余 16 块挂方法/函数，桥.js 最后装配。
+    // ⚠️ 必须串行：引擎壳 里 `class BattleScene extends Phaser.Scene` 是脚本**解析时**求值的。
     var FILES = [
-      'vendor/phaser.min.js?v=20261128-311d',
-      'js/资源/角色形象.js?v=20261128-311d',
-      'js/表现2D/战斗2D.js?v=20261128-311d',
-      'js/表现2D/经典2D.js?v=20261128-311d'
+      'vendor/phaser.min.js?v=20261129-312',
+      'js/资源/角色形象.js?v=20261129-312',
+      'js/表现2D/引擎壳.js?v=20261129-312',
+      'js/表现2D/输入.js?v=20261129-312',
+      'js/表现2D/玩家.js?v=20261129-312',
+      'js/表现2D/敌人AI.js?v=20261129-312',
+      'js/表现2D/房间生成.js?v=20261129-312',
+      'js/表现2D/机制.js?v=20261129-312',
+      'js/表现2D/结算.js?v=20261129-312',
+      'js/表现2D/遗物.js?v=20261129-312',
+      'js/表现2D/拾取.js?v=20261129-312',
+      'js/表现2D/HUD.js?v=20261129-312',
+      'js/表现2D/画内面板.js?v=20261129-312',
+      'js/表现2D/特效.js?v=20261129-312',
+      'js/表现2D/相机.js?v=20261129-312',
+      'js/表现2D/场景美术.js?v=20261129-312',
+      'js/表现2D/音频桥.js?v=20261129-312',
+      'js/表现2D/设置与布局.js?v=20261129-312',
+      'js/表现2D/桥.js?v=20261129-312',
+      'js/表现2D/经典2D.js?v=20261129-312'
     ];
 
     var 加载中 = null;        // 进行中的 Promise（复用，避免重复下载）
