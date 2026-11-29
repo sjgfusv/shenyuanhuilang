@@ -1,0 +1,311 @@
+/* L6 · 动效：关键帧 / 减弱动效偏好
+   关键帧不参与层叠，放在最后只为了"一眼能找全动画"。 */
+
+
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+
+@keyframes pulseDanger {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+
+@keyframes glowPulse {
+    0%, 100% { box-shadow: 0 0 15px rgba(115, 240, 180, 0.05); }
+    50% { box-shadow: 0 0 30px rgba(115, 240, 180, 0.2); }
+}
+
+
+@keyframes relicAppear {
+    from { opacity: 0; transform: scale(0.8) rotate(-6deg); }
+    to { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+
+@keyframes modalIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+
+@keyframes backdropIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+
+@keyframes contentIn {
+    from { opacity: 0; transform: translateY(20px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+
+@keyframes logSlide {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+/* ===== 战斗特效 ===== */
+/* 攻击闪白 */
+
+@keyframes hitFlash {
+    0% { background-color: rgba(255,255,255,0.3); }
+    100% { background-color: transparent; }
+}
+/* 屏幕震动 */
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px) rotate(-0.5deg); }
+    40% { transform: translateX(8px) rotate(0.5deg); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+}
+
+
+@keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-80px) scale(1.3); }
+}
+
+
+@keyframes bannerIn {
+    from { opacity: 0; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+
+@keyframes bannerOut {
+    to { opacity: 0; transform: scale(1.2); }
+}
+
+
+@keyframes itemFadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+
+@keyframes fadeOut {
+    from { opacity: 1; transform: scale(1); }
+    to { opacity: 0; transform: scale(0.96); }
+}
+
+
+@keyframes fadeInContent {
+    from { opacity: 0; transform: translateX(-8px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+/* ============================================================
+   关闭动画
+   ============================================================ */
+
+@keyframes fadeOut {
+    from { opacity: 1; transform: scale(1); }
+    to { opacity: 0; transform: scale(0.95); }
+}
+/* 关闭动画 - 和打开相反 */
+
+@keyframes contentOut {
+    from { opacity: 1; transform: translateY(0) scale(1); }
+    to { opacity: 0; transform: translateY(20px) scale(0.96); }
+}
+
+
+@keyframes backdropOut {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+
+@keyframes warningFade {
+    from { opacity: 0; transform: translateX(-4px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+
+@keyframes tutorialFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+
+@keyframes tutorialSlideIn {
+    from { opacity: 0; transform: translateY(30px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+
+@keyframes shimmerTitle {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+
+@keyframes btnShine {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+}
+
+
+@keyframes particleFloat {
+    0% { transform: translateY(100vh) scale(0); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+}
+
+
+@keyframes abyssBreath {
+    0%   { opacity: 0.5; transform: scale(1); }
+    100% { opacity: 1;   transform: scale(1.12); }
+}
+/* ===== 入场动画（保留） ===== */
+
+@keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+
+@keyframes devIndicatorShimmer {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+
+@keyframes fogFlow {
+    0% { background-position: 50% 100%; } /* 红色区域在底部（完全可见） */
+    50% { background-position: 50% 0%; } /* 红色区域移动到顶部（完全移出底部） */
+    100% { background-position: 50% 100%; } /* 回到底部，形成循环 */
+}
+
+
+@keyframes nebulaDrift {
+    0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+    33% { transform: translate(3%, 4%) scale(1.08) rotate(5deg); }
+    66% { transform: translate(-2%, -3%) scale(0.92) rotate(-3deg); }
+    100% { transform: translate(4%, -2%) scale(1.05) rotate(4deg); }
+}
+
+
+@keyframes starPulse {
+    0% { opacity: var(--min-opacity, 0.2); transform: scale(0.8); }
+    100% { opacity: var(--max-opacity, 1); transform: scale(1.2); }
+}
+
+
+@keyframes floatParticle {
+    0% { opacity: 0; transform: translate(0, 0) scale(0.5); }
+    10% { opacity: 0.7; }
+    90% { opacity: 0.7; }
+    100% { opacity: 0; transform: translate(var(--fx, 100px), var(--fy, -100px)) scale(1.5); }
+}
+
+
+@keyframes pulseGlow1 {
+    0% { transform: scale(1) translate(0, 0); opacity: 0.6; }
+    100% { transform: scale(1.3) translate(3%, -4%); opacity: 1; }
+}
+
+
+@keyframes pulseGlow2 {
+    0% { transform: scale(1) translate(0, 0); opacity: 0.5; }
+    100% { transform: scale(1.25) translate(-2%, 5%); opacity: 0.9; }
+}
+
+
+@keyframes pulseGlow3 {
+    0% { transform: scale(1) translate(0, 0); opacity: 0.3; }
+    100% { transform: scale(1.4) translate(5%, -2%); opacity: 0.7; }
+}
+
+
+@keyframes energyFlow {
+    0% { background-position: 0% 0%; }
+    100% { background-position: 100% 100%; }
+}
+
+
+@keyframes starDrift {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(-2%, 1%) scale(1.02); }
+}
+/* 受击：左右震动 + 闪白 */
+
+@keyframes trialHit {
+    0%   { transform: translateX(0) scale(1); filter: brightness(1); }
+    25%  { transform: translateX(-9px) scale(1.08); filter: brightness(2.3) saturate(0.45); }
+    50%  { transform: translateX(9px) scale(1); filter: brightness(1.5); }
+    100% { transform: translateX(0) scale(1); filter: brightness(1); }
+}
+/* 闪避：侧滑虚影 */
+
+@keyframes trialDodge {
+    0%   { transform: translateX(0) scale(1); opacity: 1; }
+    50%  { transform: translateX(-26px) translateY(-12px) scale(0.9); opacity: 0.3; }
+    100% { transform: translateX(0) scale(1); opacity: 1; }
+}
+/* 死亡：放大消散 */
+
+@keyframes trialDeath {
+    0%   { transform: scale(1) rotate(0); opacity: 1; }
+    100% { transform: scale(1.8) rotate(12deg); opacity: 0; }
+}
+
+
+@keyframes trialFloatUp {
+    0%   { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-64px) scale(1.25); }
+}
+/* ---- 入场：从下往上滑入 + 淡入 ---- */
+
+@keyframes toastSlideIn {
+    from { opacity: 0; transform: translateY(24px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+/* ---- 离场：向下滑出 + 淡出 ---- */
+
+@keyframes toastSlideOut {
+    from { opacity: 1; transform: translateY(0) scale(1); }
+    to { opacity: 0; transform: translateY(24px) scale(0.96); }
+}
+
+
+@keyframes trialRotateHintIn {
+    from { opacity: 0; transform: translate(-50%, -8px); }
+    to   { opacity: 1; transform: translate(-50%, 0); }
+}
+/* 手机图标做 90° 旋转暗示，比静止图标更容易让人明白要横过来 */
+
+@keyframes trialRotateIcon {
+    0%, 45%   { transform: rotate(0deg); }
+    60%, 100% { transform: rotate(90deg); }
+}
+
+
+@keyframes trialRewardFade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+
+@keyframes trialRewardRise {
+  from { transform: translateY(16px) scale(0.97); opacity: 0; }
+  to   { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+
+@keyframes trial2dBootSpin {
+  to { transform: rotate(360deg); }
+}

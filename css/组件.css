@@ -1,0 +1,2072 @@
+/* L2 · 组件：按钮 / 卡片 / 计量条 / 模态框 / 徽标 / 开关行
+   只允许依赖 L0–L1。 */
+
+/* ===== 按钮基础 ===== */
+
+button {
+    font: inherit;
+    border: none;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.12s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+
+button:active:not(:disabled) { transform: scale(0.94); }
+
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none !important;
+}
+
+
+.action-button.rare {
+    background: linear-gradient(135deg, #f2d45e, #f7a623);
+    color: #111;
+    box-shadow: 0 0 20px rgba(247, 166, 35, 0.2);
+}
+
+
+.action-button.rare:hover {
+    box-shadow: 0 0 30px rgba(247, 166, 35, 0.4);
+    transform: translateY(-2px);
+}
+
+
+.ghost-button {
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    background: rgba(95, 208, 224, 0.06);
+    color: var(--accent-cyan);
+    border: 1px solid rgba(95, 208, 224, 0.10);
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+
+.ghost-button:hover {
+    background: rgba(95, 208, 224, 0.12);
+    border-color: rgba(95, 208, 224, 0.25);
+    transform: translateY(-1px);
+}
+
+
+.ghost-button:active { transform: scale(0.95); }
+/* 血量闪烁 */
+
+#playerHp {
+    transition: color 0.3s ease;
+}
+
+
+#playerHp.low {
+    color: var(--danger);
+    animation: pulseDanger 0.8s ease-in-out infinite;
+}
+
+
+.room-badge {
+    padding: 7px 10px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    background: rgba(255,255,255,0.08);
+    transition: all 0.3s ease;
+    cursor: default;
+}
+
+
+.room-badge:hover { background: rgba(255,255,255,0.14); }
+
+
+.room-badge.current {
+    background: rgba(115, 240, 180, 0.2);
+    color: var(--accent);
+    box-shadow: 0 0 20px rgba(115, 240, 180, 0.1);
+    animation: glowPulse 2s ease-in-out infinite;
+}
+
+
+.relic-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+    min-height: 44px;
+    align-items: center;
+}
+
+
+.relic-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: rgba(44, 57, 90, 0.9);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: #dbe4ff;
+    font-size: 0.85rem;
+    transition: all 0.3s ease;
+    cursor: default;
+    animation: relicAppear 0.5s ease;
+}
+
+
+.relic-badge:hover {
+    transform: translateY(-3px) scale(1.04);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+    border-color: rgba(255,255,255,0.2);
+}
+
+
+.relic-badge.rare {
+    background: linear-gradient(135deg, rgba(247,166,35,0.16), rgba(255,255,255,0.08));
+    border-color: rgba(247,166,35,0.35);
+    color: var(--gold);
+}
+
+
+.action-button {
+    padding: 10px 18px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #3455ff, #6f7cff);
+    color: white;
+    font-weight: 500;
+    box-shadow: 0 4px 15px rgba(52, 85, 255, 0.25);
+    transition: all 0.2s ease;
+    border: 1px solid rgba(255,255,255,0.06);
+}
+
+
+.action-button:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px rgba(52, 85, 255, 0.35);
+}
+
+
+.action-button.secondary {
+    background: linear-gradient(135deg, #2f6f53, #58b57c);
+    box-shadow: 0 4px 15px rgba(47, 111, 83, 0.25);
+}
+
+
+.action-button.secondary:hover:not(:disabled) {
+    box-shadow: 0 8px 30px rgba(47, 111, 83, 0.4);
+}
+
+
+.action-button.danger {
+    background: linear-gradient(135deg, #b53b56, #ff5d7a);
+    box-shadow: 0 4px 15px rgba(181, 59, 86, 0.3);
+}
+
+
+.action-button.danger:hover:not(:disabled) {
+    box-shadow: 0 8px 30px rgba(181, 59, 86, 0.45);
+}
+
+
+.action-button.warning {
+    background: linear-gradient(135deg, #c77d1e, #f7b731);
+    color: #1a1a2e;
+    box-shadow: 0 4px 15px rgba(199, 125, 30, 0.3);
+}
+
+
+.action-button.warning:hover:not(:disabled) {
+    box-shadow: 0 8px 30px rgba(199, 125, 30, 0.45);
+}
+/* ===== 模态框 ===== */
+
+.modal.hidden { display: none; }
+
+
+.modal {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 114514;
+    overflow: auto;
+    /* 弹窗内允许纵向拖动滚动（横屏手机高度很小，必须能滑） */
+    touch-action: pan-y;
+    overscroll-behavior: contain;
+    animation: modalIn 0.3s ease;
+}
+
+
+.modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    background-image: radial-gradient(ellipse at 50% 30%, rgba(255,255,255,0.05) 0%, transparent 70%);
+    animation: backdropIn 0.3s ease;
+}
+
+
+.modal-content {
+    position: relative;
+    width: min(92vw, 520px);
+    max-height: 90vh;
+    overflow-y: auto;
+    /* 触摸滚动：显式声明 pan-y + iOS 惯性滚动，避免被外层手势策略吃掉 */
+    touch-action: pan-y;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    background: rgba(15, 22, 44, 0.98);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    z-index: 10;
+    animation: contentIn 0.35s ease;
+}
+
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+
+.modal-close {
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 1.6rem;
+    cursor: pointer;
+    padding: 4px 10px;
+    border-radius: 8px;
+    transition: background 0.2s;
+    line-height: 1;
+}
+
+
+.modal-close:hover { background: rgba(255,255,255,0.08); }
+
+
+.condition-item {
+    padding: 14px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    transition: all 0.3s ease;
+}
+
+
+.condition-item:hover {
+    background: rgba(255,255,255,0.07);
+    transform: translateX(4px);
+}
+
+
+.condition-item.achieved {
+    border-color: rgba(115, 240, 180, 0.35);
+    background: rgba(115, 240, 180, 0.08);
+}
+
+
+.condition-item.achieved strong { color: var(--accent); }
+
+
+.condition-item strong {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--accent-2);
+}
+
+
+.condition-item p {
+    margin: 0;
+    color: var(--muted);
+}
+
+
+.condition-progress {
+    margin-top: 8px;
+    color: var(--text);
+    font-size: 0.95rem;
+}
+
+
+.log-list {
+    padding-left: 20px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin: 8px 0 0;
+    list-style: none;
+}
+
+
+.log-list li {
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    animation: logSlide 0.3s ease;
+    position: relative;
+    padding-left: 12px;
+}
+
+
+.log-list li::before {
+    content: '▸';
+    position: absolute;
+    left: -8px;
+    color: var(--accent);
+    opacity: 0.5;
+}
+
+
+.log-list li:first-child { border-bottom: none; }
+/* ===== 图鉴内容切换动画 ===== */
+
+#encyclopediaList { min-height: 60px; }
+
+
+#encyclopediaList .condition-item {
+    animation: itemFadeIn 0.3s ease forwards;
+    opacity: 0;
+    transform: translateY(10px);
+}
+/* 每个条目依次出现，延迟递增 */
+
+#encyclopediaList .condition-item:nth-child(1) { animation-delay: 0.05s; }
+
+#encyclopediaList .condition-item:nth-child(2) { animation-delay: 0.08s; }
+
+#encyclopediaList .condition-item:nth-child(3) { animation-delay: 0.11s; }
+
+#encyclopediaList .condition-item:nth-child(4) { animation-delay: 0.14s; }
+
+#encyclopediaList .condition-item:nth-child(5) { animation-delay: 0.17s; }
+
+#encyclopediaList .condition-item:nth-child(6) { animation-delay: 0.20s; }
+
+#encyclopediaList .condition-item:nth-child(7) { animation-delay: 0.23s; }
+
+#encyclopediaList .condition-item:nth-child(8) { animation-delay: 0.26s; }
+
+#encyclopediaList .condition-item:nth-child(9) { animation-delay: 0.29s; }
+
+#encyclopediaList .condition-item:nth-child(10) { animation-delay: 0.32s; }
+
+#encyclopediaList .condition-item:nth-child(11) { animation-delay: 0.35s; }
+
+#encyclopediaList .condition-item:nth-child(12) { animation-delay: 0.38s; }
+
+#encyclopediaList .condition-item:nth-child(13) { animation-delay: 0.41s; }
+
+#encyclopediaList .condition-item:nth-child(14) { animation-delay: 0.44s; }
+
+#encyclopediaList .condition-item:nth-child(15) { animation-delay: 0.47s; }
+/* ===== 切换动画类 ===== */
+
+.fade-out { animation: fadeOut 0.2s ease forwards !important; }
+
+.fade-in { animation: fadeInContent 0.35s ease forwards !important; }
+/* ===== 返回按钮 ===== */
+
+#encyclopediaBackButton { transition: all 0.3s ease; }
+
+
+#encyclopediaBackButton:hover { transform: translateX(-3px); }
+/* ===== 图鉴模态框内容过渡 ===== */
+
+.modal-content .encyclopedia-categories,
+.modal-content #encyclopediaList {
+    transition: all 0.3s ease;
+}
+/* ============================================================
+   自定义难度面板 —— 唯一样式来源
+   样式对齐老版本：宽输入框 + 加粗数值 + 底部独立按钮行
+   ============================================================ */
+
+.custom-difficulty-panel {
+    background: rgba(18, 28, 54, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+    animation: fadeIn 0.3s ease;
+}
+
+
+.custom-difficulty-panel.hidden { display: none; }
+/* ===== 折叠头部 ===== */
+
+.custom-difficulty-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+    padding: 2px 0;
+}
+
+
+.custom-difficulty-header span {
+    color: #f0d06a;
+    font-weight: 600;
+    font-size: 0.95rem;
+    letter-spacing: 0.03em;
+}
+
+
+.collapse-toggle {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    color: #a8bce0;
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+
+.collapse-toggle:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #f0f4ff;
+}
+/* ===== 折叠主体 ===== */
+
+.custom-difficulty-body {
+    margin-top: 12px;
+    overflow: visible;
+    transition: max-height 0.35s ease, opacity 0.3s ease, margin-top 0.3s ease;
+    max-height: 1800px;
+    opacity: 1;
+}
+
+
+.custom-difficulty-body.collapsed {
+    display: none;
+}
+
+
+.custom-advanced-settings {
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+
+.custom-advanced-settings.collapsed {
+    display: none;
+}
+
+
+.custom-difficulty-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+
+.custom-difficulty-toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 0.8rem;
+}
+
+
+.custom-toggle-switch {
+    width: 46px;
+    height: 26px;
+}
+/* ===== 网格：桌面 5 列 ===== */
+
+.custom-difficulty-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px 20px;
+}
+
+
+.custom-rule-section {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+
+.custom-rule-header {
+    margin-bottom: 12px;
+    color: #f0d06a;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+}
+
+
+.custom-rule-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(140px, 1fr));
+    gap: 12px 20px;
+}
+
+
+.custom-advanced-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(120px, 1fr));
+    gap: 12px 20px;
+}
+
+
+.custom-textarea-wrap textarea {
+    width: 100%;
+    min-height: 80px;
+    resize: vertical;
+    border-radius: 10px;
+    border: 1px solid rgba(118, 147, 206, 0.35);
+    background: rgba(11, 16, 29, 0.6);
+    color: var(--text-main, #dfe9ff);
+    padding: 10px 12px;
+    font: inherit;
+}
+
+
+.custom-rule-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 10px;
+    padding: 10px 12px;
+}
+
+
+.custom-rule-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+
+.custom-rule-text label {
+    color: #a8bce0;
+    font-size: 0.72rem;
+    letter-spacing: 0.02em;
+    font-weight: 600;
+}
+
+
+.custom-rule-text small {
+    color: #7d90b3;
+    font-size: 0.6rem;
+    line-height: 1.45;
+    display: block;
+}
+/* 参数项：标签 / 输入框 / 数值 三行堆叠（老版结构） */
+
+.custom-diff-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+
+.custom-diff-item label {
+    color: #a8bce0;
+    font-size: 0.7rem;
+    letter-spacing: 0.02em;
+}
+/* 输入行容器"透明化"，让输入框和数值回落为竖排 */
+
+.custom-diff-item .input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+
+.custom-diff-item .input-row > * {
+    flex: 1 1 auto;
+}
+/* 输入框：老版尺寸（更饱满） */
+
+.custom-diff-item input[type="number"],
+.custom-diff-item select {
+    width: 100%;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(0, 0, 0, 0.35);
+    color: #f0f4ff;
+    font-size: 0.9rem;
+    font-weight: 500;
+    outline: none;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+
+.custom-diff-item select {
+    appearance: auto;
+    -moz-appearance: menulist;
+    cursor: pointer;
+    min-height: 32px;
+}
+
+
+.custom-diff-item input[type="number"]:focus,
+.custom-diff-item select:focus {
+    border-color: #5fd0e0;
+    box-shadow: 0 0 20px rgba(95, 208, 224, 0.08);
+}
+
+
+.custom-diff-item input[type="number"]::-webkit-outer-spin-button,
+.custom-diff-item input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+/* 数值显示：老版样式（加粗、更亮、靠右） */
+
+.custom-diff-item .value-display,
+.custom-diff-item span {
+    color: #f0f4ff;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: right;
+    flex: 0 0 auto;
+}
+/* ===== 警告提示 ===== */
+
+.custom-difficulty-warning {
+    color: #e86878;
+    font-size: 0.6rem;
+    padding: 4px 12px;
+    border-radius: 6px;
+    background: rgba(232, 104, 120, 0.1);
+    border: 1px solid rgba(232, 104, 120, 0.15);
+    animation: warningFade 0.3s ease;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+
+.custom-difficulty-warning.hidden { display: none !important; }
+
+
+.particle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: rgba(115, 240, 180, 0.3);
+    border-radius: 50%;
+    animation: particleFloat linear infinite;
+}
+
+
+.star {
+    position: absolute;
+    background: #fff;
+    border-radius: 50%;
+    animation: starPulse var(--duration, 3s) ease-in-out infinite alternate;
+}
+
+
+.star.small {
+    width: 1.5px;
+    height: 1.5px;
+    opacity: 0.6;
+}
+
+
+.star.medium {
+    width: 2.5px;
+    height: 2.5px;
+    opacity: 0.8;
+}
+
+
+.star.large {
+    width: 4px;
+    height: 4px;
+    opacity: 1;
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.3);
+}
+
+
+.float-particle {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(95, 208, 224, 0.5), transparent 70%);
+    box-shadow: 0 0 20px rgba(95, 208, 224, 0.08);
+    animation: floatParticle var(--float-duration, 15s) ease-in-out infinite alternate;
+    animation-delay: var(--float-delay, 0s);
+    opacity: 0;
+}
+
+
+.float-particle:nth-child(odd) {
+    background: radial-gradient(circle, rgba(154, 142, 240, 0.4), transparent 70%);
+    box-shadow: 0 0 20px rgba(154, 142, 240, 0.06);
+}
+
+
+.float-particle:nth-child(3n) {
+    background: radial-gradient(circle, rgba(240, 208, 106, 0.3), transparent 70%);
+    box-shadow: 0 0 20px rgba(240, 208, 106, 0.04);
+}
+/* ===== 鼠标辉光 ===== */
+
+#mouseGlow {
+    position: fixed;
+    pointer-events: none;
+    z-index: 1;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(95, 208, 224, 0.04), transparent 70%);
+    transform: translate(-50%, -50%);
+    transition: left 0.6s ease, top 0.6s ease;
+    will-change: left, top;
+}
+
+
+.room-badge {
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-subtle);
+    transition: all 0.25s ease;
+    color: var(--text-secondary);
+}
+
+
+.room-badge:hover { background: rgba(255, 255, 255, 0.07); }
+
+
+.room-badge.current {
+    background: rgba(95, 208, 224, 0.10);
+    border-color: rgba(95, 208, 224, 0.25);
+    color: var(--accent-cyan);
+    box-shadow: 0 0 20px rgba(95, 208, 224, 0.04);
+}
+/* ===== 遗物标签 ===== */
+
+.relic-badge {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    font-size: 0.72rem;
+    padding: 4px 12px;
+    border-radius: 999px;
+}
+
+
+.relic-badge:hover {
+    transform: translateY(-1px);
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 255, 255, 0.12);
+}
+
+
+.relic-badge.rare {
+    background: rgba(240, 208, 106, 0.08);
+    border-color: rgba(240, 208, 106, 0.15);
+    color: var(--accent-gold);
+}
+
+
+.relic-badge.purple {
+    background: rgba(154, 142, 240, 0.08);
+    border-color: rgba(154, 142, 240, 0.15);
+    color: var(--accent-purple);
+}
+
+
+.relic-badge.danger {
+    background: rgba(232, 104, 120, 0.08);
+    border-color: rgba(232, 104, 120, 0.15);
+    color: var(--color-danger);
+}
+
+
+.bonus-list .relic-badge {
+    background: rgba(95, 208, 168, 0.06);
+    border-color: rgba(95, 208, 168, 0.10);
+    color: var(--color-success);
+}
+/* ===== 操作按钮 ===== */
+
+.action-button {
+    background: rgba(95, 208, 224, 0.10);
+    color: var(--accent-cyan);
+    border: 1px solid rgba(95, 208, 224, 0.15);
+    border-radius: var(--radius-sm);
+    padding: 8px 22px;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+
+.action-button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    background: rgba(95, 208, 224, 0.18);
+    border-color: rgba(95, 208, 224, 0.35);
+    box-shadow: 0 4px 24px rgba(95, 208, 224, 0.08);
+}
+
+
+.action-button.secondary {
+    background: rgba(95, 208, 168, 0.08);
+    color: var(--color-success);
+    border-color: rgba(95, 208, 168, 0.12);
+}
+
+
+.action-button.secondary:hover:not(:disabled) {
+    background: rgba(95, 208, 168, 0.16);
+    border-color: rgba(95, 208, 168, 0.30);
+}
+
+
+.action-button.heal {
+    background: rgba(95, 208, 168, 0.10);
+    color: var(--color-success);
+    border-color: rgba(95, 208, 168, 0.15);
+}
+
+
+.action-button.heal:hover:not(:disabled) {
+    background: rgba(95, 208, 168, 0.18);
+    border-color: rgba(95, 208, 168, 0.35);
+}
+
+
+.action-button.warning {
+    background: rgba(240, 208, 106, 0.08);
+    color: var(--accent-gold);
+    border-color: rgba(240, 208, 106, 0.12);
+}
+
+
+.action-button.warning:hover:not(:disabled) {
+    background: rgba(240, 208, 106, 0.16);
+    border-color: rgba(240, 208, 106, 0.30);
+}
+
+
+.action-button.rare {
+    background: rgba(154, 142, 240, 0.08);
+    color: var(--accent-purple);
+    border-color: rgba(154, 142, 240, 0.12);
+}
+
+
+.action-button.rare:hover:not(:disabled) {
+    background: rgba(154, 142, 240, 0.16);
+    border-color: rgba(154, 142, 240, 0.30);
+}
+/* ===== 日志列表 ===== */
+
+.log-list li {
+    padding: 3px 0 3px 18px;
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--border-subtle);
+    position: relative;
+}
+
+
+.log-list li::before {
+    content: '▸';
+    position: absolute;
+    left: 0px;
+    color: var(--accent-cyan);
+    opacity: 0.4;
+}
+
+
+.log-list li:first-child { border-bottom: none; }
+/* ============================================================
+   层级进度面板
+   ============================================================ */
+
+.floor-panel {
+    padding: 12px 16px;
+    flex-shrink: 0;
+}
+
+
+.floor-panel .big-label {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 2px;
+    color: var(--accent-gold);
+}
+
+
+.floor-panel .progress-line {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+
+.floor-panel .room-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+
+.floor-panel .room-badge {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+}
+
+
+.floor-panel .room-badge.current {
+    background: rgba(95, 208, 224, 0.10);
+    border-color: rgba(95, 208, 224, 0.25);
+    color: var(--accent-cyan);
+}
+/* ============================================================
+   状态面板
+   ============================================================ */
+
+.status-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding: 10px 14px;
+    gap: 4px;
+    min-height: 120px;
+}
+
+
+.status-panel .status-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 6px;
+    border-radius: var(--radius-sm);
+    transition: background 0.2s;
+    font-size: 0.82rem;
+}
+
+
+.status-panel .status-item:hover { background: rgba(255, 255, 255, 0.03); }
+
+
+.status-panel .status-item .status-label {
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+}
+
+
+.status-panel .status-item .status-value {
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.85rem;
+}
+
+
+.status-panel .status-item .status-value .skill-name { color: var(--accent-purple); }
+
+
+.status-panel .status-item .status-value .status-on { color: var(--color-success); }
+
+
+.status-panel .status-item .status-value .status-off { color: var(--text-muted); }
+/* ============================================================
+   深渊脉动背景 — 动态光晕 + 流动能量线（试炼模式专用）
+   ============================================================ */
+
+.abyss-bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+    border-radius: inherit;
+}
+/* 基础深空 + 动态光晕层 */
+
+.abyss-bg .base {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 40%, #1a2341 0%, #090b14 80%);
+}
+/* 脉动光晕1 — 青蓝 */
+
+.abyss-bg .pulse1 {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 40% 50%, rgba(95, 208, 224, 0.15) 0%, transparent 50%);
+    animation: pulseGlow1 6s ease-in-out infinite alternate;
+}
+/* 脉动光晕2 — 紫色，相位差 */
+
+.abyss-bg .pulse2 {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 70% 60%, rgba(154, 142, 240, 0.10) 0%, transparent 45%);
+    animation: pulseGlow2 8s ease-in-out infinite alternate;
+}
+/* 脉动光晕3 — 淡金，更微弱，增加层次 */
+
+.abyss-bg .pulse3 {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 30% 80%, rgba(240, 208, 106, 0.06) 0%, transparent 40%);
+    animation: pulseGlow3 7s ease-in-out infinite alternate;
+}
+/* 流动能量线条 — 斜向动态扫描 */
+
+.abyss-bg .energy-lines {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(45deg, transparent, transparent 30px, rgba(95, 208, 224, 0.02) 30px, rgba(95, 208, 224, 0.02) 32px),
+                repeating-linear-gradient(-45deg, transparent, transparent 40px, rgba(154, 142, 240, 0.015) 40px, rgba(154, 142, 240, 0.015) 42px);
+    animation: energyFlow 12s linear infinite;
+    background-size: 200% 200%;
+}
+/* 缓慢漂移的星点 */
+
+.abyss-bg .stars {
+    position: absolute;
+    inset: 0;
+    background-image:
+        radial-gradient(2px 2px at 8% 15%, rgba(255, 255, 255, 0.30), transparent),
+        radial-gradient(2.5px 2.5px at 25% 55%, rgba(255, 255, 255, 0.20), transparent),
+        radial-gradient(3px 3px at 45% 5%, rgba(255, 255, 255, 0.35), transparent),
+        radial-gradient(2px 2px at 68% 75%, rgba(255, 255, 255, 0.18), transparent),
+        radial-gradient(2px 2px at 88% 35%, rgba(255, 255, 255, 0.25), transparent),
+        radial-gradient(2px 2px at 12% 80%, rgba(255, 255, 255, 0.22), transparent),
+        radial-gradient(2px 2px at 55% 25%, rgba(255, 255, 255, 0.30), transparent),
+        radial-gradient(2px 2px at 35% 85%, rgba(255, 255, 255, 0.18), transparent),
+        radial-gradient(3px 3px at 75% 10%, rgba(255, 255, 255, 0.28), transparent),
+        radial-gradient(2px 2px at 20% 40%, rgba(255, 255, 255, 0.20), transparent),
+        radial-gradient(2px 2px at 50% 50%, rgba(255, 255, 255, 0.12), transparent),
+        radial-gradient(2px 2px at 80% 55%, rgba(255, 255, 255, 0.18), transparent),
+        radial-gradient(2px 2px at 15% 65%, rgba(255, 255, 255, 0.12), transparent),
+        radial-gradient(3px 3px at 60% 90%, rgba(255, 255, 255, 0.18), transparent);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    animation: starDrift 30s ease-in-out infinite alternate;
+}
+/* ===== 设置面板：分段选择控件 ===== */
+
+.setting-item-segmented {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+
+.seg-control {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+
+.seg-option {
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    background: rgba(255, 255, 255, 0.05);
+    color: #90a2c8;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+
+.seg-option:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #f3f6ff;
+}
+
+
+.seg-option.active {
+    background: rgba(115, 240, 180, 0.15);
+    border-color: rgba(115, 240, 180, 0.35);
+    color: #73f0b4;
+}
+/* 卡片组：两列铺满 —— 四档正好成 2×2，一列会把说明压成三行高 */
+
+.card-choice {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+
+.card-choice-option {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: left;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+}
+
+
+.card-choice-option:hover {
+    background: rgba(255, 255, 255, 0.075);
+    border-color: rgba(255, 255, 255, 0.16);
+}
+
+
+.card-choice-option:active { transform: scale(0.985); }
+
+
+.card-choice-option.active {
+    background: rgba(115, 240, 180, 0.10);
+    border-color: rgba(115, 240, 180, 0.38);
+}
+/* 档位名：选中时用强调绿，未选中保持可读的次级白 */
+
+.card-choice-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+
+.card-choice-option.active .card-choice-label { color: #73f0b4; }
+/* 每档"到底是什么"：小字、两行以内，排版上比档位名弱一档 */
+
+.card-choice-note {
+    font-size: 0.64rem;
+    line-height: 1.45;
+    color: var(--muted);
+}
+
+
+.card-choice-option.active .card-choice-note { color: #9fd8c4; }
+
+
+.save-slot-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 14px 16px;
+    transition: all 0.25s ease;
+}
+
+
+.save-slot-card:hover {
+    background: rgba(255,255,255,0.07);
+    border-color: rgba(255,255,255,0.15);
+}
+
+
+.save-slot-card.active {
+    border-color: rgba(115, 240, 180, 0.4);
+    background: rgba(115, 240, 180, 0.06);
+    box-shadow: 0 0 20px rgba(115, 240, 180, 0.05);
+}
+
+
+.save-slot-card.empty { opacity: 0.7; }
+
+
+.save-slot-card .save-slot-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+
+.save-slot-card .save-slot-name {
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--text-primary);
+}
+
+
+.save-slot-card .save-slot-badge {
+    font-size: 0.65rem;
+    padding: 2px 12px;
+    border-radius: 999px;
+    background: rgba(115, 240, 180, 0.15);
+    color: var(--accent);
+    border: 1px solid rgba(115, 240, 180, 0.15);
+}
+
+
+.save-slot-card .save-slot-info {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 10px;
+}
+
+
+.save-slot-card .save-slot-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+
+.save-slot-card .save-action-btn {
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+
+.save-slot-card .save-action-btn:hover {
+    background: rgba(255,255,255,0.1);
+    border-color: rgba(255,255,255,0.2);
+    color: var(--text-primary);
+}
+
+
+.save-slot-card .save-action-btn.load {
+    color: var(--accent);
+    border-color: rgba(115, 240, 180, 0.15);
+}
+
+
+.save-slot-card .save-action-btn.load:hover {
+    background: rgba(115, 240, 180, 0.12);
+    border-color: rgba(115, 240, 180, 0.3);
+}
+
+
+.save-slot-card .save-action-btn.save {
+    color: var(--accent-2);
+    border-color: rgba(240, 208, 106, 0.15);
+}
+
+
+.save-slot-card .save-action-btn.save:hover {
+    background: rgba(240, 208, 106, 0.12);
+    border-color: rgba(240, 208, 106, 0.3);
+}
+
+
+.save-slot-card .save-action-btn.delete {
+    color: var(--danger);
+    border-color: rgba(232, 104, 120, 0.15);
+}
+
+
+.save-slot-card .save-action-btn.delete:hover {
+    background: rgba(232, 104, 120, 0.12);
+    border-color: rgba(232, 104, 120, 0.3);
+}
+
+
+.save-slot-card .save-action-btn.rename {
+    color: var(--accent-purple);
+    border-color: rgba(154, 142, 240, 0.15);
+}
+
+
+.save-slot-card .save-action-btn.rename:hover {
+    background: rgba(154, 142, 240, 0.12);
+    border-color: rgba(154, 142, 240, 0.3);
+}
+
+
+.save-slot-card .save-action-btn.create {
+    color: var(--accent-cyan);
+    border-color: rgba(95, 208, 224, 0.15);
+}
+
+
+.save-slot-card .save-action-btn.create:hover {
+    background: rgba(95, 208, 224, 0.12);
+    border-color: rgba(95, 208, 224, 0.3);
+}
+/* ===== 层级进度 - 环境标签 ===== */
+
+.floor-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    width: 100%;
+    min-height: 28px;
+}
+
+
+.environment-display {
+    flex: 0 0 auto;
+    font-size: 0.7rem;
+    color: var(--accent-cyan);
+    padding: 2px 10px;
+    background: rgba(95, 208, 224, 0.08);
+    border-radius: 999px;
+    border: 1px solid rgba(95, 208, 224, 0.15);
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: inline-block;
+    visibility: visible;
+    opacity: 1;
+    order: 1;
+}
+
+
+.environment-display:empty {
+    display: none !important;
+}
+
+
+.setting-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.06);
+    transition: background 0.2s ease;
+}
+
+
+.setting-item:hover { background: rgba(255,255,255,0.07); }
+
+
+.setting-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+
+.setting-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+
+.setting-desc {
+    font-size: 0.7rem;
+    color: var(--muted);
+}
+/* ===== 数字输入框型设置（音量） ===== */
+
+.number-control {
+    position: relative;
+    flex-shrink: 0;
+    width: 88px;
+}
+
+
+.number-control input[type="number"] {
+    width: 100%;
+    padding: 6px 30px 6px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(0, 0, 0, 0.35);
+    color: #f0f4ff;
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+
+.number-control input[type="number"]:focus {
+    border-color: #5fd0e0;
+    box-shadow: 0 0 20px rgba(95, 208, 224, 0.08);
+}
+/* 范围提示小字：悬浮在输入框内右侧（不占用输入框旁的位置） */
+
+.number-range-hint {
+    position: absolute;
+    right: 7px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    font-size: 0.58rem;
+    color: var(--muted);
+    opacity: 0.75;
+    line-height: 1;
+}
+
+
+.number-control input[type="number"]:focus ~ .number-range-hint,
+.number-control input[type="number"]:not(:placeholder-shown) ~ .number-range-hint {
+    opacity: 0.4;
+}
+
+
+.number-control input[type="number"]::-webkit-outer-spin-button,
+.number-control input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+/* ===== Toggle 开关 ===== */
+
+.toggle-switch {
+    position: relative;
+    width: 48px;
+    height: 28px;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+
+.toggle-slider {
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.15);
+    border-radius: 999px;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255,255,255,0.08);
+}
+
+
+.toggle-slider::before {
+    content: '';
+    position: absolute;
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    bottom: 3px;
+    background: #fff;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+
+.toggle-switch input:checked + .toggle-slider {
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+    border-color: transparent;
+}
+
+
+.toggle-switch input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+
+.toggle-switch input:disabled + .toggle-slider {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+/* ===== 设置面板适配 ===== */
+/* 横版设置面板的宽度与降级（与上面的 .settings-list 三列配套） */
+
+#settingsModal .modal-content {
+    width: min(94vw, 980px);
+    max-width: min(94vw, 980px);
+}
+/* 设置项在变窄的列里：允许中文长描述换行，但绝不横向撑破列宽 */
+
+#settingsModal .setting-item {
+    padding: 9px 12px;
+    min-width: 0;
+}
+
+
+#settingsModal .setting-info {
+    min-width: 0;
+}
+
+
+#settingsModal .setting-desc {
+    overflow-wrap: anywhere;
+}
+/* ============================================================
+   修复：手机端层级进度面板环境效果不显示
+   追加于文件末尾，通过 ID+类名 双保险 + !important 强制生效
+   ============================================================ */
+/* ---------- 经典模式：#floorEnvironment ---------- */
+
+#floorEnvironment,
+.environment-display {
+  display: inline-block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  content-visibility: visible !important;
+
+  /* 布局：跟随在层数标题后面，超出省略 */
+  order: 1;
+  flex: 0 1 auto;
+  max-width: 100%;
+  min-width: 0;
+  vertical-align: middle;
+
+  /* 外观 */
+  font-size: 0.7rem;
+  color: var(--accent-cyan, #5fd0e0);
+  padding: 2px 10px;
+  background: rgba(95, 208, 224, 0.08);
+  border-radius: 999px;
+  border: 1px solid rgba(95, 208, 224, 0.15);
+
+  /* 文字截断，防止撑爆面板 */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* 有内容才显示，空内容仍然隐藏 */
+
+#floorEnvironment:empty,
+.environment-display:empty {
+  display: none !important;
+}
+
+
+#trialEnvironment:empty {
+  display: none !important;
+}
+/* ---------- 确保父容器不会裁剪/隐藏标签 ---------- */
+
+.floor-header {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  overflow: visible !important;
+}
+/* ============================================================
+   自定义难度面板：数值标签强制单行显示
+   ============================================================ */
+/* 所有以 Value 结尾的数值显示元素（如 customEnemyHpValue） */
+
+#customDifficultyPanel [id$="Value"] {
+  font-size: 0.7rem;
+  white-space: nowrap;      /* 禁止换行 */
+  overflow: visible;        /* 不裁剪文字 */
+  text-overflow: clip;
+  flex-shrink: 0;           /* flex 布局下不被压缩 */
+  min-width: 0;
+  max-width: none;
+  text-align: right;
+  line-height: 1.2;
+  align-self: center;       /* 垂直居中对齐输入框 */
+  letter-spacing: -0.02em;  /* 轻微收紧字距 */
+}
+/* ？说明按钮跟随标题，收起按钮保持靠右 */
+
+.custom-difficulty-header { justify-content: flex-start; gap: 8px; }
+
+.custom-difficulty-header .collapse-toggle:last-child { margin-left: auto; }
+
+
+.t2d-lb-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+}
+
+
+.t2d-lb-row::-webkit-scrollbar { display: none; }
+
+
+.t2d-lb-title {
+    flex: 0 0 auto;
+    font-weight: 700;
+    color: #73f0b4;
+    letter-spacing: 0.02em;
+}
+
+
+.t2d-lb-name {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 30vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: rgba(255, 215, 106, 0.95);
+}
+
+
+.t2d-lb-field {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+}
+
+
+.t2d-lb-field input[type="range"] {
+    width: 84px;
+    height: 22px;
+    accent-color: #73f0b4;
+}
+
+
+.t2d-lb-val {
+    min-width: 38px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: rgba(243, 246, 255, 0.72);
+}
+
+
+.t2d-lb-check {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    min-height: 30px;
+}
+
+
+.t2d-lb-check input { width: 16px; height: 16px; accent-color: #73f0b4; }
+
+
+.t2d-lb-btn {
+    flex: 0 0 auto;
+    min-height: 30px;
+    padding: 0 11px;
+    font-size: 0.74rem;
+    color: rgba(243, 246, 255, 0.9);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+
+.t2d-lb-btn.primary {
+    color: #04120c;
+    background: linear-gradient(135deg, #73f0b4, #4dd39a);
+    border-color: transparent;
+    font-weight: 700;
+}
+
+
+.t2d-lb-btn.danger { color: #ff9e9e; border-color: rgba(255, 107, 107, 0.35); }
+
+
+.t2d-lb-list {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+
+.t2d-lb-list::-webkit-scrollbar { display: none; }
+
+
+.t2d-lb-chip {
+    flex: 0 0 auto;
+    min-height: 28px;
+    padding: 0 10px;
+    font-size: 0.72rem;
+    color: rgba(243, 246, 255, 0.82);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+/* 改过的项标成金色，一眼看出哪些动过 */
+
+.t2d-lb-chip.changed {
+    color: #ffd76a;
+    border-color: rgba(255, 215, 106, 0.45);
+}
+
+
+.t2d-lb-chip.sel {
+    color: #04120c;
+    background: #73f0b4;
+    border-color: transparent;
+    font-weight: 700;
+}
+
+
+.t2d-lb-chip.off {
+    opacity: 0.45;
+    text-decoration: line-through;
+}
+
+
+.t2d-lb-toast {
+    flex: 0 0 auto;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    color: #73f0b4;
+    white-space: nowrap;
+}
+
+
+.t2d-lb-toast.show { opacity: 1; }
+/* 2D 模式下隐藏 emoji 精灵，避免与 2D 画面重复 */
+
+.trial-screen.trial2d-active .trial-sprite {
+    display: none;
+}
+/* 顶栏 2D 开关的激活态 */
+
+.trial-ghost-btn.trial2d-on {
+    border-color: var(--accent, #73f0b4);
+    color: var(--accent, #73f0b4);
+    background: rgba(115, 240, 180, 0.12);
+}
+/* 2D 舞台铺满整个视口 */
+
+.trial-screen.realtime-mode .trial2d-stage {
+    position: fixed;
+    inset: 0;
+    /* 移动端 100vh 是「含地址栏」的高度，底部按钮会被地址栏盖住、点不到；
+       --trial2d-vh 由 JS 按 visualViewport 实时写入，作为最可靠的兜底。
+       两行顺序不能反：不支持的浏览器会忽略后一行。 */
+    height: 100vh;
+    height: var(--trial2d-vh, 100dvh);
+    margin: 0;
+    border: none;
+    border-radius: 0;
+    background: #07070f;
+    box-shadow: none;
+    z-index: 5;
+    /* 刘海屏 / 手势条：整个游戏区避开安全区，避免按钮被系统条压住 */
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    box-sizing: border-box;
+    /* 触摸设备：禁止浏览器接管手势（下拉刷新、双击缩放会打断实时操作） */
+    touch-action: none;
+    overscroll-behavior: none;
+}
+
+
+.trial-screen.realtime-mode .trial2d-stage-head {
+    display: none;
+}
+
+
+.trial-screen.realtime-mode .trial2d-canvas-host {
+    width: 100%;
+    height: 100%;
+}
+
+
+.trial-screen.realtime-mode .trial2d-canvas-host canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none;
+}
+/* 全屏战斗时隐藏页面级背景特效，避免干扰 */
+
+body.realtime-trial,
+body.classic2d {
+    overflow: hidden;
+    /* 移动端：禁止下拉刷新与边缘回弹 —— 战斗中手一滑就刷新页面，进度全丢 */
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+    /* 注意：这里绝对不能再写 touch-action: none
+       ------------------------------------------------------------
+       touch-action 的最终取值是「触摸目标元素 → 根元素」整条祖先链的交集，
+       根元素上的 none 会让所有后代都失去触摸滚动（后代写 auto / pan-y 也救不回来）。
+       之前就是这一行导致：在 2D 试炼里打开设置面板后，列表完全滑不动，
+       底部那些设置项永远够不到。
+       战斗中禁止手势的职责交给 .trial2d-stage 与画布自己声明即可。 */
+}
+/* ⚠️ 2.7 的 2D 画面用的是 body.classic2d（引擎宿主写的 MODE_TAG），
+   而这一整套"2D 期间该收起来的东西"原本只挂在 body.realtime-trial（试炼时代的标记）上。
+   合并时换了标记却漏了同步这套 CSS，后果有三条，用户都报到了：
+     ① `overflow: hidden` 缺失 → **2D 画面里页面还能滚动**；
+     ② 背景三层特效没隐藏 → 它们在**整场战斗里持续跑动画**；
+     ③ 侧边栏那套规则没跟上（☰ 已另补，见文件末尾 body.classic2d .sidebar-toggle）。
+   第 ② 条是性能问题而不是观感问题：.nebula 是 60vw 的 div 配 `filter: blur(80px)`、
+   外加 30 秒无限漂移动画，.particle-container 里的粒子更是由 JS 逐个创建/移动的 DOM ——
+   两者叠在一场实时战斗底下，等于每帧都在白烧主线程与 GPU（手机上尤其致命）。 */
+
+body.realtime-trial .nebula-layer,
+body.realtime-trial .stars-layer,
+body.realtime-trial .particle-container,
+body.classic2d .nebula-layer,
+body.classic2d .stars-layer,
+body.classic2d .particle-container {
+    display: none !important;
+}
+/* 2D 实时战斗：收起侧边栏开关
+   ------------------------------------------------------------
+   它固定在右下角（bottom/right 24px，移动端断点 12px）、z-index 100001，
+   而画布只有 z-index 5 —— 手机横屏下它正好压在「攻击」键中心上，
+   攻击键既看不见也点不到（触控被这个 DOM 按钮吃掉）。
+   实时战斗里也不需要它：切文字界面 / 商店 / 图鉴 / 退出试炼，
+   画布内都各有一颗按钮。 */
+
+body.realtime-trial .sidebar-toggle,
+body.realtime-trial .sidebar-overlay {
+    display: none !important;
+}
+
+
+#trialRewardClose {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+}
+
+
+.t2d-io-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+
+#trial2dIoTitle {
+  color: #73f0b4;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+
+.t2d-io-hint {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: rgba(243, 246, 255, 0.55);
+}
+
+
+.t2d-io-text {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: #d8e4ff;
+  background: rgba(12, 16, 28, 0.9);
+  border: 1px solid rgba(115, 240, 180, 0.28);
+  border-radius: 10px;
+  resize: none;
+  /* 布局 JSON 带缩进换行：保留空白才能看出结构，横向溢出靠自身滚动 */
+  white-space: pre;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+}
+
+
+.t2d-io-text:read-only {
+  color: rgba(216, 228, 255, 0.82);
+}
+
+
+.t2d-io-btns {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* 面板里按钮要够大好点：覆盖工具条里的 flex: 0 0 auto + 30px 高 */
+
+.t2d-io-btns .t2d-lb-btn {
+  flex: 1 1 0;
+  min-width: 96px;
+  min-height: 42px;
+  font-size: 0.8rem;
+}
+/* 导出 / 导入两种模式靠 hidden 类切换按钮。页面上并没有全局的 .hidden 规则
+   （各处都是「父选择器 + .hidden」成对写的），所以这里必须显式声明 ——
+   否则加了隐藏类也照样显示，四个按钮全挤在一起。 */
+
+.t2d-io-btns .t2d-lb-btn.hidden {
+  display: none;
+}
+/* 按钮类：touch-action: manipulation 去掉 iOS 的双击缩放与 300ms 点击延迟。
+   只写在可点元素上 —— 写在 body 上会连滚动一起改掉。 */
+
+button,
+a,
+[role="button"],
+.trial2d-fallback-retry,
+.t2d-lb-btn {
+  touch-action: manipulation;
+}
+/* ============================================================
+   2D 全屏模式下「回退面板」必须浮在画布之上
+   ------------------------------------------------------------
+   原来漏了这条：面板在正常流里，而全屏时画布是 100% 高，于是面板被顶到
+   屏幕下方屏幕外 —— 玩家看到的是一块纯黑，完全不知道发生了什么，
+   更找不到那个「重试 2D 模式」按钮。苹果设备上回退概率最高，这条尤其关键。
+   ============================================================ */
+
+.trial-screen.realtime-mode .trial2d-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  box-sizing: border-box;
+  padding: 16px;
+  /* 横屏手机高度只有 ~360px，内容会超；允许面板自己滚，别把按钮挤没。
+     配 flex-start + auto 边距做「安全居中」：放得下居中、放不下可滚不裁顶。 */
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  justify-content: flex-start;
+  background: rgba(7, 7, 15, 0.96);
+}
+
+
+.trial-screen.realtime-mode .trial2d-fallback > :first-child { margin-top: auto; }
+
+.trial-screen.realtime-mode .trial2d-fallback > :last-child { margin-bottom: auto; }
+/* 同上：别让 flex 把内容压扁，超出交给滚动 */
+
+.trial-screen.realtime-mode .trial2d-fallback > * { flex: 0 0 auto; }
+
+
+.trial-screen.realtime-mode .trial2d-fallback-icon {
+  font-size: 1.8rem;
+}
+
+
+.trial-screen.realtime-mode .trial2d-fallback-tip {
+  max-width: 520px;
+  line-height: 1.6;
+}
+/* 四条渲染方式各自的失败原因会拼成一段不短的文本，横屏手机高度只有 ~360px。
+   给原因框一个高度上限并让它自己滚，免得把「重试 2D 模式」按钮挤出屏幕外。 */
+
+.trial-screen.realtime-mode .trial2d-fallback-why {
+  max-height: 32vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+/* ============================================================
+   整屏浮层（启动中提示 / 回退面板）
+   ------------------------------------------------------------
+   上面那条只在 realtime-mode 下成立，但**回退发生时 realtime-mode 恰恰会被移除**
+   （不移除的话文字界面被 display:none 压着，玩家连「退出试炼」都点不到）。
+   于是面板又掉回正常流里： #trialScreen 是 position: fixed 且没有滚动条，
+   面板落到可视区下方就再也够不着了 —— 玩家只看到一块黑，找不到重试按钮。
+   所以给 stage 加一个显式的浮层态，由 JS 在需要时挂上（_set2DAlertOverlay）。
+   ============================================================ */
+
+.trial-screen.trial2d-alerting {
+  /* 祖先带 transform 时，子级的 position: fixed 会改成相对该祖先定位，
+     浮层就不再等于屏幕（还会缩掉 3%）。这里直接压掉。 */
+  transform: none;
+  transition: none;
+  padding: 0;
+}
+/* ===== 浏览器表面 ===== */
+
+::selection { background: var(--accent); color: #04170f; }
+
+::-moz-selection { background: var(--accent); color: #04170f; }
+/* 只用 outline：现有按钮的焦点反馈是 box-shadow，两者叠加只会更清楚，不会互相顶掉 */
+
+*:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* 模态框：同底色 / 同描边 / 同圆角 / 同阴影 */
+
+.modal-content {
+    background: var(--panel-modal);
+    border: 1px solid var(--panel-line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-modal);
+}
+/* 交互反馈：抬升用同一档阴影，别每个按钮各写一个 */
+
+.action-button:not(:disabled):hover { box-shadow: var(--shadow-raise); }
+/* 2D 实时战斗里收掉右下角的 ☰
+   ------------------------------------------------------------
+   它的 z-index 是 100001，本来就盖在画布（9000）之上。
+   v2.8 起侧边栏的那批功能（作弊 / 通关条件 / 教程 / 图鉴 / 存档管理 / 难度 /
+   切换老版）已经**画进画布内的「菜单」界面**，2D 画面不再需要这个 DOM 入口；
+   ☰ 在横屏手机上还正好压住「攻击」键，所以这里收掉它。
+   **侧边栏本体（.sidebar）保持不动** —— 开始界面 / 文字界面照旧用它。 */
+
+body.classic2d .sidebar-toggle {
+    display: none !important;
+}
+/* 互斥保险：**只要不在 2D 里，☰ 一定可见**
+   ------------------------------------------------------------
+   2D 画面期间它由上面那条收起来（那里的入口是画布菜单，
+   因为 ☰ 固定在右下角、横屏手机上正好压住「攻击」键）。
+   这条 :not() 规则是防"某条更靠后的规则意外命中导致入口彻底消失"——
+   非 2D 视图里它是侧边栏唯一的入口，不该有任何丢失的可能。 */
+
+body:not(.classic2d) .sidebar-toggle {
+    display: flex !important;
+}
+/* 自定义难度面板在 2D 画面里也要能看见
+   ------------------------------------------------------------
+   它平时住在 .app-shell 里（普通文档流、z-index auto），而 2D 画布是 z-index 9000 的
+   全屏层 —— 于是玩家在 2D 里把难度切到「自定义」时，面板确实被显示了（display: block），
+   却**整个压在画布底下**：看不见，也就没法配置（用户反馈的"难度切换有问题"）。
+   这里在 2D 期间把它提成浮层。
+   ⚠️ transform 只加在面板自己身上 —— 它**不是画布的祖先**，
+      所以不会触发"祖先 transform 改变 position:fixed 参照系"那个坑（规划风险 R3）。 */
+
+body.classic2d #customDifficultyPanel {
+    position: fixed;
+    z-index: 9500;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: min(760px, 94vw);
+    max-height: 88vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+}

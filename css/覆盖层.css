@@ -1,0 +1,638 @@
+/* L4 · 覆盖层：2D 画面上的 DOM 覆盖层（提示条 / 加载 / 横屏提示 / 飘字 / 全局特效层）
+   只允许依赖 L0–L3。 */
+
+
+
+.hit-flash { animation: hitFlash 0.3s ease; }
+
+
+.shake { animation: shake 0.3s ease; }
+/* 伤害数字飘出 */
+
+.damage-float {
+    position: fixed;
+    font-size: 2.4rem;
+    font-weight: 700;
+    color: var(--danger);
+    pointer-events: none;
+    z-index: 100;
+    animation: floatUp 0.9s ease forwards;
+    text-shadow: 0 0 30px rgba(255, 93, 122, 0.4);
+}
+
+
+.damage-float.heal {
+    color: var(--accent);
+    text-shadow: 0 0 30px rgba(115, 240, 180, 0.4);
+}
+
+
+.damage-float.shield {
+    color: #6fc3ff;
+    text-shadow: 0 0 30px rgba(111, 195, 255, 0.4);
+}
+/* 低血量雾气层（独立于所有界面之上） */
+
+.fog-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100000;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+    /* 线性渐变：底部微红，向上迅速淡化为透明，整体更淡更通透 */
+    background: linear-gradient(to top, rgba(200, 0, 0, 0.25) 0%, rgba(200, 0, 0, 0.08) 40%, transparent 80%);
+    background-size: 100% 200%; /* 高度为两倍，用于上下滑动 */
+    animation: fogFlow 8s ease-in-out infinite;
+    will-change: transform, opacity;
+}
+
+
+.fog-layer.active { opacity: 1; }
+/* ===== 星云层 ===== */
+
+.nebula-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+}
+
+
+.nebula-layer .nebula {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.35;
+    animation: nebulaDrift 30s ease-in-out infinite alternate;
+}
+
+
+.nebula-layer .nebula:nth-child(1) {
+    width: 60vw;
+    height: 60vw;
+    top: -10%;
+    left: -15%;
+    background: radial-gradient(circle, rgba(154, 142, 240, 0.22), transparent 70%);
+    animation-duration: 35s;
+}
+
+
+.nebula-layer .nebula:nth-child(2) {
+    width: 50vw;
+    height: 50vw;
+    bottom: -10%;
+    right: -10%;
+    background: radial-gradient(circle, rgba(95, 208, 224, 0.18), transparent 70%);
+    animation-duration: 28s;
+    animation-delay: -5s;
+}
+
+
+.nebula-layer .nebula:nth-child(3) {
+    width: 40vw;
+    height: 40vw;
+    top: 30%;
+    left: 30%;
+    background: radial-gradient(circle, rgba(240, 208, 106, 0.10), transparent 70%);
+    animation-duration: 40s;
+    animation-delay: -10s;
+}
+
+
+.nebula-layer .nebula:nth-child(4) {
+    width: 30vw;
+    height: 30vw;
+    bottom: 20%;
+    left: 5%;
+    background: radial-gradient(circle, rgba(232, 112, 144, 0.08), transparent 70%);
+    animation-duration: 25s;
+    animation-delay: -3s;
+}
+/* ===== 星星层 ===== */
+
+.stars-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+/* ===== 漂浮粒子（萤火虫） ===== */
+
+.particle-container {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+/* ============================================================
+   Toast 提示 - 底部居中 玻璃态 v2
+   ============================================================ */
+
+.toast-container {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 999999;
+    padding-bottom: 16px;
+    pointer-events: none;
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    justify-content: center;
+}
+
+
+.toast-message {
+    pointer-events: auto;
+    background: rgba(12, 18, 34, 0.85);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 12px 24px;
+    color: #f3f6ff;
+    font-size: 0.9rem;
+    text-align: center;
+    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.5);
+    animation: toastSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    cursor: pointer;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: auto;
+    max-width: 90vw;
+    transition: border-color 0.3s ease;
+}
+/* ---- 主题色变体（保持不变） ---- */
+
+.toast-message.info { border-color: rgba(95, 208, 224, 0.25); }
+
+.toast-message.info .toast-icon { color: #5fd0e0; }
+
+
+.toast-message.success { border-color: rgba(115, 240, 180, 0.25); }
+
+.toast-message.success .toast-icon { color: #73f0b4; }
+
+
+.toast-message.warning { border-color: rgba(240, 208, 106, 0.25); }
+
+.toast-message.warning .toast-icon { color: #f0d06a; }
+
+
+.toast-message.error { border-color: rgba(232, 104, 120, 0.25); }
+
+.toast-message.error .toast-icon { color: #e86878; }
+/* ============================================================
+   试炼模式 2D 渲染层（阶段1：Phaser 3 基础框架）
+   ============================================================ */
+
+.trial2d-stage {
+    position: relative;
+    flex-shrink: 0;
+    margin-bottom: 10px;
+    border: 1px solid rgba(115, 240, 180, 0.18);
+    border-radius: 14px;
+    background: rgba(8, 10, 18, 0.72);
+    box-shadow: 0 6px 28px rgba(0, 0, 0, 0.45), inset 0 0 40px rgba(74, 26, 58, 0.18);
+    overflow: hidden;
+    transition: opacity 0.3s ease, max-height 0.3s ease;
+}
+
+
+.trial2d-stage.hidden {
+    display: none;
+}
+
+
+.trial2d-stage-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 14px;
+    background: rgba(18, 24, 40, 0.7);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    flex-wrap: wrap;
+}
+
+
+.trial2d-tag {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--accent, #73f0b4);
+    text-transform: uppercase;
+}
+
+
+.trial2d-hint {
+    font-size: 0.68rem;
+    color: rgba(243, 246, 255, 0.5);
+}
+
+
+.trial2d-canvas-host {
+    width: 100%;
+    height: 320px;
+    position: relative;
+    background: #07070f;
+}
+
+
+.trial2d-canvas-host canvas {
+    display: block;
+    margin: 0 auto;
+    max-width: 100%;
+}
+
+
+.trial2d-fallback {
+    padding: 20px 16px 22px;
+    text-align: center;
+    font-size: 0.8rem;
+    color: rgba(243, 246, 255, 0.6);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+
+.trial2d-fallback.hidden {
+    display: none;
+}
+
+
+.trial2d-fallback-icon {
+    font-size: 1.6rem;
+    line-height: 1;
+    opacity: 0.7;
+}
+
+
+.trial2d-fallback-title {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: rgba(243, 246, 255, 0.92);
+}
+/* 失败原因：手机上这是玩家唯一能看到的技术信息，必须显眼 */
+
+.trial2d-fallback-why {
+    max-width: 520px;
+    padding: 8px 12px;
+    font-size: 0.74rem;
+    line-height: 1.6;
+    color: #ffb0a0;
+    background: rgba(255, 120, 100, 0.08);
+    border: 1px solid rgba(255, 120, 100, 0.22);
+    border-radius: 8px;
+    word-break: break-word;
+}
+
+
+.trial2d-fallback-why:empty {
+    display: none;
+}
+
+
+.trial2d-fallback-note {
+    font-size: 0.74rem;
+    color: rgba(243, 246, 255, 0.5);
+}
+/* 重试按钮：触摸目标高度 ≥44px，符合移动端可点击尺寸 */
+
+.trial2d-fallback-retry {
+    margin-top: 4px;
+    min-height: 44px;
+    padding: 9px 22px;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #07070f;
+    background: linear-gradient(180deg, #8ff7c4, #4fd79c);
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+
+.trial2d-fallback-retry:active {
+    transform: translateY(1px);
+    filter: brightness(0.94);
+}
+
+
+.trial2d-fallback-retry:disabled {
+    opacity: 0.6;
+}
+
+
+.trial2d-fallback-tip {
+    font-size: 0.68rem;
+    line-height: 1.6;
+    color: rgba(243, 246, 255, 0.35);
+}
+/* ============================================================
+   移动端横屏提示（自动旋转失败时的降级）
+   固定在顶部居中：不阻断触摸操作 —— 只有「知道了」按钮接收点击
+   ============================================================ */
+
+.trial2d-rotate-hint {
+    position: fixed;
+    top: calc(10px + env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: calc(100vw - 24px);
+    padding: 9px 10px 9px 14px;
+    font-size: 0.76rem;
+    color: rgba(243, 246, 255, 0.9);
+    background: rgba(14, 18, 30, 0.94);
+    border: 1px solid rgba(115, 240, 180, 0.35);
+    border-radius: 999px;
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55);
+    pointer-events: none;
+    animation: trialRotateHintIn 0.3s ease-out;
+}
+
+
+.trial2d-rotate-hint.hidden {
+    display: none;
+}
+/* ============================================================
+   2D 试炼布局自定义工具条
+   ------------------------------------------------------------
+   编辑时覆在画布底部。放底部而不是顶部：顶部是 HUD 区，工具条压上去
+   就没法拖动顶部那些面板了。
+   z-index 要高于画布（5）与移动端提示（9999）。
+   ============================================================ */
+
+.trial2d-layout-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 100000;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    background: rgba(10, 13, 22, 0.96);
+    border-top: 1px solid rgba(115, 240, 180, 0.3);
+    box-shadow: 0 -8px 26px rgba(0, 0, 0, 0.5);
+    font-size: 0.74rem;
+    color: rgba(243, 246, 255, 0.9);
+    -webkit-tap-highlight-color: transparent;
+}
+
+
+.trial2d-layout-bar.hidden {
+    display: none;
+}
+
+
+.trial2d-rotate-icon {
+    font-size: 1rem;
+    animation: trialRotateIcon 2.4s ease-in-out infinite;
+}
+
+
+.trial2d-rotate-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+
+.trial2d-rotate-close {
+    flex-shrink: 0;
+    min-height: 30px;
+    padding: 4px 14px;
+    font-family: inherit;
+    font-size: 0.72rem;
+    color: #07070f;
+    background: #73f0b4;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    pointer-events: auto;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+/* ============================================================
+   布局导入导出面板
+   ------------------------------------------------------------
+   取代 window.prompt：系统对话框会把页面顶出全屏，而 2D 试炼的横屏锁定
+   依赖全屏 —— 一弹 prompt 就转回竖屏，且再也回不来。
+   铺满整个视口（含布局工具条），一是强调这是模态、二是挡住误触穿透到画布。
+   ============================================================ */
+
+.trial2d-io-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 100001;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+  background: rgba(6, 8, 15, 0.97);
+  color: rgba(243, 246, 255, 0.92);
+  font-size: 0.76rem;
+  -webkit-tap-highlight-color: transparent;
+}
+
+
+.trial2d-io-panel.hidden {
+  display: none;
+}
+/* ============================================================
+   2D 启动中提示
+   ------------------------------------------------------------
+   自动重试期间显示（静默重试最长约 5 秒）。绝对定位铺满舞台：
+   全屏时 canvas 占 100% 高，走正常流的话这块会掉到屏幕外面看不见。
+   ============================================================ */
+
+.trial2d-boot {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px;
+  text-align: center;
+  background: #07070f;
+  /* 安全居中：窄屏横屏（~360px 高）下内容更高时也能滚到，而不是被裁掉顶部 */
+  overflow-y: auto;
+}
+
+
+.trial2d-boot > :first-child { margin-top: auto; }
+
+.trial2d-boot > :last-child { margin-bottom: auto; }
+
+.trial2d-boot > * { flex: 0 0 auto; }
+
+
+.trial2d-boot.hidden {
+  display: none;
+}
+
+
+.trial2d-boot-spinner {
+  width: 34px;
+  height: 34px;
+  border: 3px solid rgba(115, 240, 180, 0.22);
+  border-top-color: #73f0b4;
+  border-radius: 50%;
+  animation: trial2dBootSpin 0.9s linear infinite;
+}
+
+
+.trial2d-boot-title {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: rgba(243, 246, 255, 0.92);
+}
+
+
+.trial2d-boot-sub {
+  max-width: 420px;
+  font-size: 0.72rem;
+  line-height: 1.55;
+  color: rgba(243, 246, 255, 0.5);
+}
+
+
+.trial2d-stage.trial2d-stage-alert {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  height: 100vh;
+  height: var(--trial2d-vh, 100dvh);
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: #07070f;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+/* 浮层态下画布与标题行让位：这一屏只讲「为什么没起来 / 多久能起来」 */
+
+.trial2d-stage.trial2d-stage-alert .trial2d-stage-head,
+.trial2d-stage.trial2d-stage-alert .trial2d-canvas-host {
+  display: none;
+}
+
+
+.trial2d-stage.trial2d-stage-alert .trial2d-fallback {
+  position: static;
+  min-height: 100%;
+  box-sizing: border-box;
+  padding: 16px;
+  background: transparent;
+  overflow-y: auto;
+  /* 安全居中：内容放得下时居中，放不下时可滚动且不会被裁掉顶端。
+     直接用 justify-content: center 会有经典的 flex 溢出问题 ——
+     横屏手机可视高度只有 ~360px，而这块内容（标题 + 四条失败原因 + 说明 +
+     按钮 + 提示）明显更高，center 会把顶部内容推到滚动区之外，玩家永远看不到
+     「本机无法启动 2D 实时战斗」和失败原因。 */
+  justify-content: flex-start;
+}
+
+
+.trial2d-stage.trial2d-stage-alert .trial2d-fallback > :first-child { margin-top: auto; }
+
+.trial2d-stage.trial2d-stage-alert .trial2d-fallback > :last-child { margin-bottom: auto; }
+/* flex 子项默认 flex-shrink: 1，会被压缩进 360px 高的容器里 ——
+   文字块被压扁后内容并不会跟着缩小，而是溢出重叠，
+   横屏手机上就会看到「标题压着原因框、按钮压着提示」。
+   这里全部按自然高度排布，超出部分交给容器的 overflow-y 滚动。 */
+
+.trial2d-stage.trial2d-stage-alert .trial2d-fallback > * { flex: 0 0 auto; }
+
+
+.trial2d-stage.trial2d-stage-alert .trial2d-fallback-icon {
+  font-size: 1.8rem;
+}
+
+
+.trial2d-stage.trial2d-stage-alert .trial2d-fallback-tip {
+  max-width: 520px;
+  line-height: 1.6;
+}
+
+
+.trial2d-stage.trial2d-stage-alert .trial2d-fallback-why {
+  max-height: 32vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+/* ============================================================
+   2D 降级提示（.trial2d-fallback-standalone）
+   ------------------------------------------------------------
+   与画布内那份 .trial2d-fallback（靠 .trial2d-stage-alert 铺满舞台）不同：
+   这一份是**独立的 fixed 覆盖层** —— 降级时整个 #trial2DStage 都会被收起来
+   （见 经典2D.js 的 showStage(false)），留在舞台里的那份会跟着一起消失，
+   表现就是"提示一闪而过、根本看不见"。
+   层级阶梯：画布 9000 < 这里 9500 < 模态框 114514（盖住画布但不挡弹窗）。
+   横屏手机上可视高度只有 ~334px，所以用 flex-start 起步 + overflow 滚动，
+   避免经典 flex 溢出把标题挤出可视区。
+   ============================================================ */
+
+.trial2d-fallback-standalone {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px 18px;
+  overflow-y: auto;
+  background: rgba(4, 6, 15, 0.94);
+  -webkit-overflow-scrolling: touch;
+}
+
+.trial2d-fallback-standalone.hidden { display: none; }
+
+.trial2d-fallback-standalone > * { flex: 0 0 auto; }
+
+.trial2d-fallback-standalone .trial2d-fallback-title { font-size: 1.1rem; }
+
+.trial2d-fallback-standalone .trial2d-fallback-note { max-width: 480px; line-height: 1.6; }
+
+.trial2d-fallback-standalone .trial2d-fallback-why { max-width: 480px; max-height: 30vh; overflow-y: auto; }
+
+.trial2d-fallback-standalone .trial2d-fallback-tip { max-width: 520px; line-height: 1.6; }
+
+.trial2d-fallback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 4px;
+}
+
+.trial2d-fallback-legacy { border-color: rgba(154, 142, 240, 0.45); color: var(--accent-purple); }
+
+.trial2d-fallback-ghost { opacity: 0.82; }

@@ -1,0 +1,69 @@
+/* L1 · 基础：重置 / 排版 / 滚动条 / 通用工具类
+   只允许依赖 L0。 */
+
+
+
+* { box-sizing: border-box; }
+
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at top, #1a2341 0%, var(--bg) 60%);
+    color: var(--text);
+    transition: background 0.8s ease;
+}
+/* ============================================================
+   苹果设备（iOS / iPadOS / macOS Safari）适配
+   ------------------------------------------------------------
+   逐条对应 iOS Safari 与 Chromium 的真实行为差异，不是照抄的模板：
+     · iOS 从 10 开始忽略 user-scalable=no，双击/双指仍会缩放页面
+     · iOS 横屏时会对正文做 text autosizing，字号自己变大 → 布局错位
+     · iOS 长按会弹「拷贝 / 查询」callout，动作游戏里等于误触菜单
+     · iOS 只认 webkit 前缀的 tap-highlight / touch-callout
+   双指缩放本身由 试炼2D.js 的 installGestureGuard 拦（gesture* 事件是唯一入口）。
+   ============================================================ */
+/* 横屏时不要自动放大字号：iOS 的 text autosizing 会把沉浸式 HUD 顶歪 */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+
+body {
+  -webkit-tap-highlight-color: transparent;
+  /* 长按不弹 callout 菜单：输入框单独放开（见下），否则没法长按粘贴 */
+  -webkit-touch-callout: none;
+}
+/* 输入类元素：长按要能弹「粘贴 / 选择」，且必须允许选中文本 */
+
+input,
+textarea,
+[contenteditable="true"] {
+  -webkit-touch-callout: default;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+* { caret-color: var(--accent); }
+
+* { scrollbar-width: thin; scrollbar-color: rgba(115, 240, 180, 0.28) transparent; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+
+::-webkit-scrollbar-track { background: transparent; }
+
+::-webkit-scrollbar-thumb {
+    background: rgba(115, 240, 180, 0.22);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover { background: rgba(115, 240, 180, 0.45); background-clip: padding-box; }
+/* 空/错状态：让控件自己说清问题（craft-floor 的 states 一条） */
+
+input:invalid:not(:placeholder-shown) { border-color: var(--danger); }
+
+input:disabled, select:disabled, textarea:disabled { opacity: 0.5; cursor: not-allowed; }
