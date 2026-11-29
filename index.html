@@ -22,7 +22,7 @@
     <title>深渊回廊</title>
     <link rel="stylesheet" href="css/主样式.css?v=20261128-311d" />
     <!-- defer：音频引擎是 43 KB，不阻塞首屏渲染；defer 脚本按文档顺序执行，
-         它在 <head> 里最靠前，所以仍会先于 主程序.js 跑完 —— 时序与原来一致。 -->
+         它在 <head> 里最靠前，所以仍会先于 js/ 下的全部模块跑完 —— 时序与原来一致。 -->
     <script src="js/资源/音频.js?v=20261128-311d" defer></script>
   </head>
   <body>
@@ -45,7 +45,7 @@
         </div>
         <div class="start-subtitle">— 咕咕嘎嘎 —</div>
         <button id="startGameBtn" class="start-button">开始游戏</button>
-        <div class="start-version">v3.1.1 by heshen</div>                     <!--更新记得版本号！！！-->
+        <div class="start-version">v3.1.2 by heshen</div>                     <!--更新记得版本号！！！-->
       </div>
       <canvas id="startFxCanvas" class="start-fx-canvas" aria-hidden="true"></canvas>
       <div class="start-cursor-glow" id="startCursorGlow" aria-hidden="true"></div>
@@ -77,7 +77,7 @@
             <option value="custom">自定义</option>
           </select>
         </label>
-        <!-- 版本切换：跳转到 老版2.6/ 那份完整快照。两版存档互相独立（见 主程序.js 的 migrateFromLegacyNamespace） -->
+        <!-- 版本切换：跳转到 老版2.6/ 那份完整快照。两版存档互相独立（见 js/宿主/存档.js 的 migrateFromLegacyNamespace） -->
         <button id="versionSwitchButton" class="sidebar-cheat-btn" title="切到 2.6 老版继续玩；两版进度各自独立、互不影响" style="background: rgba(154, 142, 240, 0.12); color: var(--accent-purple); border-color: rgba(154, 142, 240, 0.2);">切换老版（2.6）</button>
         <div class="sidebar-placeholder">
           <span>📦</span>
@@ -95,7 +95,7 @@
     <div class="app-shell">
       <header class="topbar">
         <div>
-          <p class="eyebrow">by heshen v3.1.1</p>                             <!--更新记得版本号！！！-->
+          <p class="eyebrow">by heshen v3.1.2</p>                             <!--更新记得版本号！！！-->
           <h1>深渊回廊</h1>
         </div>
         <div class="topbar-controls">
@@ -740,14 +740,48 @@
     </div>
     <!-- ===== 2D 引擎四件套已改为「按需加载」（见 </body> 前的加载器）=====
          原来这里顺序加载 phaser / 角色形象 / 战斗2D / 经典2D，共 1467 KB，
-         而「开始界面 + 选英雄 + 选增益」这三步全由 主程序.js 自己渲染（它里面
+         而「开始界面 + 选英雄 + 选增益」这三步全由 js/宿主/ 下的模块自己渲染（它们里面
          Phaser 出现 0 次），根本用不到这四件套。
          改到按需加载后，首屏只剩下面这一个脚本，体积从 2587 KB 降到 417 KB。
 
          defer：不阻塞 HTML 解析，星空开始界面立刻出现。
-         它的启动逻辑本来就挂在 DOMContentLoaded（主程序.js 行 9987 / 12519），
+         启动逻辑挂在 DOMContentLoaded（js/启动/启动.js），
          而 defer 脚本在 DOMContentLoaded 之前执行完，时序天然兼容。 -->
-    <script src="js/启动/主程序.js?v=20261128-311d" defer></script>
+    <!-- ============================================================
+         ★ 装载清单（唯一来源 · 3.1.2）
+         ------------------------------------------------------------
+         顺序即依赖：下面的顺序按"被依赖的在前"排。真正把外部符号填进模块的是
+         js/启动/装载.js 的一次性接线，所以即使顺序变了也不会 undefined ——
+         但顺序仍然要按依赖写，因为它是人读的唯一线索，也是新文件该插在哪里的答案。
+
+         启动层四件套也是这里排的序：
+           命名空间 → 全部域模块 → 垫片 / 自检（只定义不执行）→ 装载（最后执行）
+
+         ⚠️ 3.2 加 3D 时，在「引导」之后、「绑定」之前插 js/表现3D/ 的脚本；
+            js/表现3D/ 现在刻意是空的（见该目录 README）。
+         ============================================================ -->
+    <script src="js/启动/命名空间.js?v=20261129-312" defer></script>
+    <!-- 规则层：不依赖任何宿主 / 表现层 -->
+    <script src="js/内核/内核.js?v=20261129-312" defer></script>
+    <!-- 域模块：依次依赖内核；新增"谁绑谁"一律放 js/启动/绑定.js -->
+    <script src="js/宿主/设置.js?v=20261129-312" defer></script>
+    <script src="js/宿主/事件池.js?v=20261129-312" defer></script>
+    <script src="js/宿主/图鉴.js?v=20261129-312" defer></script>
+    <script src="js/宿主/文字界面.js?v=20261129-312" defer></script>
+    <script src="js/宿主/更新日志.js?v=20261129-312" defer></script>
+    <script src="js/宿主/存档.js?v=20261129-312" defer></script>
+    <script src="js/宿主/作弊.js?v=20261129-312" defer></script>
+    <script src="js/宿主/开发者.js?v=20261129-312" defer></script>
+    <script src="js/宿主/引导.js?v=20261129-312" defer></script>
+    <script src="js/宿主/开始界面.js?v=20261129-312" defer></script>
+    <!-- js/表现3D/：3.2 起在此装载 3D 表现层；3.1.2 刻意保持为空 -->
+    <!-- 绑定与启动：绑定只做"谁绑谁"，启动负责首屏与音频预载 -->
+    <script src="js/启动/绑定.js?v=20261129-312" defer></script>
+    <script src="js/启动/启动.js?v=20261129-312" defer></script>
+    <!-- 启动层收口：垫片与自检只定义不执行，装载.js 最后统一跑 -->
+    <script src="js/启动/垫片.js?v=20261129-312" defer></script>
+    <script src="js/启动/自检.js?v=20261129-312" defer></script>
+    <script src="js/启动/装载.js?v=20261129-312" defer></script>
     <!-- 试炼文字界面已随试炼关停整体移除（P5 · 规划 §7）。
          2D 画布层不在这里 —— 它已经搬到 </body> 之前，现在它就是主画面。 -->
 
@@ -914,8 +948,8 @@
   <!-- ============================================================
        2D 引擎按需加载器（阶段3优化）
        ------------------------------------------------------------
-       首屏只加载「文字界面」所需的 主程序.js + 主样式.css + AbyssAudio.js
-       （合计 417 KB）。phaser / 角色形象 / 战斗2D / 经典2D 这四件套（1467 KB）
+       首屏只加载「文字界面」所需的 js/ 各模块 + css/主样式.css + js/资源/音频.js
+       （合计约 420 KB）。phaser / 角色形象 / 战斗2D / 经典2D 这四件套（1467 KB）
        推迟到玩家真正要玩时再下 —— 按 Netlify 实测的 30 KB/s 算，
        首屏从 22.5 秒降到约 4 秒。
 
@@ -924,7 +958,7 @@
           这是脚本**解析时**就求值的 —— phaser.min.js 没先执行完，
           战斗2D.js 会直接抛 ReferenceError。所以下面用 reduce 串成一条链。
 
-       接口（供 主程序.js 调用）：
+       接口（供 js/宿主/ 下的模块调用）：
          __加载2D引擎()    → Promise；开始加载或复用进行中的加载
          __2D引擎已就绪()  → boolean
          __确保2D引擎(cb)  → 已就绪时**同步**回调（调用方行为与优化前一致）；
