@@ -295,7 +295,7 @@ document.addEventListener('DOMContentLoaded', function() {
     applySettings(settings);
   }, 500);
   // ===== 版本切换：新版 ⇄ 老版（2.6）=====
-  // 老版是 老版2.6/ 下一份完整独立的快照（自带 HTML/CSS/JS），直接跳过去就等于跑一份 2.6，
+  // 老版是 老版3.1.2/ 下一份完整独立的快照（3.1.2 冻结版，自带 HTML/CSS/JS），
   // 两边 DOM 与脚本互不污染，也不需要在同一份代码里写 if(legacy) 分支。
   // 刻意不用 window.confirm：系统对话框会把页面顶出全屏，破坏主画面的横屏/全屏状态。
   (function bindVersionSwitch() {
@@ -308,7 +308,7 @@ document.addEventListener('DOMContentLoaded', function() {
       try {
         if (state && state.mode && state.mode !== 'start') saveGame();
       } catch (e) { console.warn('[版本切换] 切换前保存失败：', e); }
-      location.href = '老版2.6/主界面.html';
+      location.href = '老版3.1.2/index.html';
     });
   })();
 

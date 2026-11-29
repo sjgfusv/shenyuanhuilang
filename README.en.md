@@ -234,7 +234,7 @@ Neither option needs any extra configuration — `index.html` in the root alread
 ├── badges/                  # Local badge SVGs for both READMEs (Chinese at the root, English under badges/en/)
 ├── vendor/
 │   └── phaser.min.js        # Phaser 3.80.1 (vendored, no network needed)
-├── 老版2.6/                  # The frozen 2.6 build (classic turn-based + 2D trials, switchable from the sidebar)
+├── 老版3.1.2/                # The frozen 3.1.2 build (modular 2D version, switchable from the sidebar)
 ├── 测试/                     # Browser test panel and regression scripts
 ├── 其他/                     # Debug server, design docs, preview pages, historical changelog, delivered plans and feedback records
 └── 待做/                     # Placeholders for upcoming work (monsters / random events / styles)
@@ -387,7 +387,7 @@ Clearing browser data clears the saves with it — export anything you care abou
 <details>
 <summary><b>What is the legacy "2.6" build?</b></summary>
 
-2.6 is the previous complete release (turn-based classic plus 2D trials), kept as a frozen snapshot in `老版2.6/`
+3.1.2 is the last complete 2D release before the 3D conversion, kept as a frozen snapshot in `老版3.1.2/` (save data isolated from the main build)
 and reachable from the sidebar at any time. The two builds keep separate progress.
 
 </details>

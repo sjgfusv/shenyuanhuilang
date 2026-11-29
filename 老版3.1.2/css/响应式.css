@@ -1,0 +1,2260 @@
+/* L5 · 响应式：断点 / 横屏 / 平板 / 手机 / 极窄屏
+   只允许依赖 L0–L4。⚠️ 必须排在最后一批（除动效外）—— 这是它与原文件里位置变化的唯一一处。 */
+
+/* ============================================================
+   响应式 - 平板 & 手机
+   ============================================================ */
+
+@media (max-width: 860px) {
+    .hud-grid { grid-template-columns: 1fr; }
+
+    .topbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .topbar-controls {
+        justify-content: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .topbar-controls .ghost-button {
+        padding: 6px 12px;
+        font-size: 0.78rem;
+    }
+
+    .topbar-controls select {
+        padding: 6px 8px;
+        font-size: 0.78rem;
+    }
+
+    .app-shell { padding: 12px; }
+
+    .panel { padding: 14px; }
+
+    .panel h2 { font-size: 1rem; }
+
+    .action-button {
+        padding: 8px 14px;
+        font-size: 0.85rem;
+    }
+
+    .stat-list { max-height: 260px; }
+
+    .stat-list > div {
+        padding: 5px 0;
+        font-size: 0.85rem;
+    }
+
+    .room-list { gap: 5px; }
+
+    .room-badge {
+        padding: 4px 8px;
+        font-size: 0.7rem;
+    }
+
+    .action-area { gap: 8px; }
+
+    .action-area .action-button {
+        flex: 1 1 auto;
+        min-width: 70px;
+        text-align: center;
+        font-size: 0.8rem;
+        padding: 8px 10px;
+    }
+
+    .relic-list { gap: 6px; }
+
+    .relic-badge {
+        padding: 6px 10px;
+        font-size: 0.75rem;
+    }
+
+    .encyclopedia-categories { gap: 6px; }
+
+    .encyclopedia-categories .category-btn {
+        padding: 6px 12px;
+        font-size: 0.8rem;
+    }
+
+    .modal-content {
+        padding: 16px;
+        width: min(96vw, 400px);
+    }
+
+    .log-list li {
+        font-size: 0.8rem;
+        padding: 3px 0 3px 12px;
+    }
+
+    /* ===== 商店按钮修复 ===== */
+    #shopPanel .action-area .action-button {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 10px;
+        font-size: 0.8rem;
+    }
+
+    .action-button[data-action="skip-shop"] {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 16px;
+        font-size: 0.8rem;
+    }
+
+    /* ===== 战斗按钮 ===== */
+    #battlePanel .action-button {
+        min-width: 80px;
+        font-size: 0.8rem;
+        padding: 8px 12px;
+    }
+
+    /* ===== 更新日志 ===== */
+    .changelog-item { padding: 10px 12px; }
+
+    .changelog-item .version { font-size: 0.95rem; }
+
+    .changelog-item ul {
+        font-size: 0.85rem;
+        padding-left: 16px;
+    }
+
+    /* 右侧列在移动端不要过度拉伸 */
+    .hud-grid .right-col {
+        height: auto;
+        min-height: unset;
+    }
+
+    /* 状态面板在移动端取消强拉伸，改为自适应内容 */
+    .status-panel {
+        flex: 0 1 auto;
+        min-height: 100px;
+    }
+}
+
+
+@media (max-width: 480px) {
+    .app-shell { padding: 8px; }
+
+    .panel { padding: 10px; }
+
+    .panel h2 { font-size: 0.9rem; }
+
+    .stat-list > div {
+        font-size: 0.75rem;
+        padding: 4px 0;
+    }
+
+    .stat-list { max-height: 220px; }
+
+    .action-area .action-button {
+        font-size: 0.7rem;
+        padding: 6px 8px;
+        min-width: 60px;
+    }
+
+    .topbar h1 { font-size: 1.2rem; }
+
+    .topbar .eyebrow { font-size: 0.6rem; }
+
+    .topbar-controls .ghost-button {
+        padding: 4px 8px;
+        font-size: 0.65rem;
+    }
+
+    .topbar-controls select {
+        padding: 4px 6px;
+        font-size: 0.65rem;
+    }
+
+    .modal-content {
+        padding: 12px;
+        width: min(98vw, 320px);
+    }
+
+    .modal-content h3 { font-size: 1rem; }
+
+    .relic-badge {
+        padding: 4px 8px;
+        font-size: 0.65rem;
+    }
+
+    .room-badge {
+        padding: 3px 6px;
+        font-size: 0.6rem;
+    }
+
+    .log-list li {
+        font-size: 0.7rem;
+        padding: 2px 0 2px 10px;
+    }
+
+    .event-title { font-size: 1rem; }
+
+    .event-text { font-size: 0.85rem; }
+
+    .big-label { font-size: 1rem; }
+
+    .progress-line { font-size: 0.8rem; }
+
+    .damage-float { font-size: 1.8rem !important; }
+
+    .encyclopedia-categories .category-btn {
+        padding: 4px 10px;
+        font-size: 0.7rem;
+    }
+
+    .condition-item { padding: 10px; }
+
+    .condition-item strong { font-size: 0.85rem; }
+
+    .condition-item p { font-size: 0.75rem; }
+
+    .changelog-item { padding: 8px 10px; }
+
+    .changelog-item .version { font-size: 0.85rem; }
+
+    .changelog-item ul {
+        font-size: 0.75rem;
+        padding-left: 14px;
+    }
+
+    /* ===== 商店按钮小屏适配 ===== */
+    #shopPanel .action-area .action-button {
+        min-height: 36px;
+        font-size: 0.7rem;
+        padding: 6px 8px;
+    }
+
+    .action-button[data-action="skip-shop"] {
+        min-height: 36px;
+        font-size: 0.7rem;
+        padding: 6px 12px;
+    }
+}
+/* 移动端适配 */
+
+@media (max-width: 480px) {
+    .cheat-stats-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+    }
+
+    .cheat-stat-item input {
+        padding: 4px 8px;
+        font-size: 0.8rem;
+    }
+
+    .cheat-stat-item label { font-size: 0.65rem; }
+
+    .cheat-password-row { flex-wrap: wrap; }
+
+    .cheat-password-input {
+        font-size: 0.9rem;
+        padding: 10px 12px;
+    }
+
+    .cheat-section { padding: 10px 12px; }
+}
+/* ============================================================
+   移动端布局调整：遗物和增益移到战斗日志下面
+   ============================================================ */
+
+@media (max-width: 768px) {
+    /* 使用 flex 布局控制顺序 */
+    .app-shell {
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* 所有 panel 默认 order 为 0，按 DOM 顺序排列 */
+    .app-shell > .panel { order: 0; }
+
+    /* 战斗日志移到最前面（在事件面板之后） */
+    .app-shell > .log-panel { order: 1; }
+
+    /* 遗物和增益移到日志后面 */
+    .app-shell > .relic-panel { order: 2; }
+    .app-shell > .bonus-panel { order: 3; }
+
+    /* 记录面板保持在最后 */
+    .app-shell > .stats-panel { order: 4; }
+
+    /* HUD 网格保持原有顺序（在顶部） */
+    .app-shell > .hud-grid { order: 0; }
+
+    /* 主事件面板在日志之前 */
+    .app-shell > .main-panel { order: 0; }
+}
+/* 更小屏幕的微调 */
+
+@media (max-width: 480px) {
+    .app-shell > .log-panel { order: 1; }
+    .app-shell > .relic-panel { order: 2; }
+    .app-shell > .bonus-panel { order: 3; }
+    .app-shell > .stats-panel { order: 4; }
+}
+/* ===== 响应式 ===== */
+
+@media (max-width: 768px) {
+    .custom-difficulty-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px 16px;
+    }
+}
+
+
+@media (max-width: 500px) {
+    .custom-difficulty-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px 12px;
+    }
+
+    .custom-diff-item label { font-size: 0.6rem; }
+
+    .custom-diff-item input[type="number"] {
+        font-size: 0.8rem;
+        padding: 5px 8px;
+    }
+
+    .custom-diff-item .value-display,
+    .custom-diff-item span { font-size: 0.75rem; }
+}
+/* ===== 移动端适配 ===== */
+
+@media (max-width: 480px) {
+    .sidebar-toggle {
+        width: 44px;
+        height: 44px;
+        font-size: 1.1rem;
+        bottom: 16px;
+        right: 16px;
+    }
+
+    .sidebar {
+        width: 280px;
+        right: -300px;
+    }
+
+    .sidebar-header { padding: 16px 18px 12px; }
+
+    .sidebar-title { font-size: 0.95rem; }
+
+    .sidebar-body { padding: 12px 16px; }
+
+    .sidebar-placeholder span { font-size: 2.2rem; }
+
+    .sidebar-placeholder p { font-size: 0.85rem; }
+}
+/* 移动端适配 */
+
+@media (max-width: 480px) {
+    .tutorial-card { padding: 24px 20px; }
+
+    .tutorial-title { font-size: 1.1rem; }
+
+    .tutorial-content { font-size: 0.85rem; }
+
+    .tutorial-next {
+        padding: 8px 20px;
+        font-size: 0.8rem;
+    }
+
+    .tutorial-skip {
+        padding: 8px 12px;
+        font-size: 0.7rem;
+    }
+}
+/* ============================================================
+   响应式 — 移动端适配
+   ============================================================ */
+
+@media (max-width: 600px) {
+    .start-title { font-size: 2.8rem; }
+
+    .start-welcome { font-size: 0.9rem; }
+
+    .start-subtitle {
+        font-size: 0.8rem;
+        margin-bottom: 28px;
+    }
+
+    .start-button {
+        padding: 14px 40px;
+        font-size: 1rem;
+    }
+
+    .start-version { font-size: 0.6rem; }
+
+    .start-changelog-btn {
+        top: 14px;
+        right: 16px;
+        font-size: 0.7rem;
+        padding: 6px 14px;
+    }
+}
+
+
+@media (max-width: 400px) {
+    .start-title { font-size: 2.2rem; }
+
+    .start-welcome { font-size: 0.75rem; }
+
+    .start-subtitle {
+        font-size: 0.65rem;
+        margin-bottom: 20px;
+    }
+
+    .start-button {
+        padding: 12px 32px;
+        font-size: 0.85rem;
+    }
+
+    .start-changelog-btn {
+        font-size: 0.6rem;
+        padding: 4px 10px;
+        top: 10px;
+        right: 12px;
+    }
+}
+/* ===== 响应式 ===== */
+
+@media (max-width: 768px) {
+    .dev-console { height: 200px; }
+
+    .dev-monitor {
+        width: 200px;
+        right: 8px;
+        top: 48px;
+        font-size: 0.65rem;
+        padding: 10px 12px;
+    }
+
+    .dev-monitor-grid { gap: 2px 8px; }
+
+    /* 小屏：工具栏位置微调 */
+    .dev-toolbar {
+        left: 6px;
+        padding: 8px 6px;
+        gap: 4px;
+    }
+
+    .dev-toolbar button {
+        font-size: 0.6rem;
+        padding: 4px 8px;
+        min-width: 44px;
+    }
+
+    .dev-badge {
+        right: 60px;
+        font-size: 0.5rem;
+        padding: 2px 10px;
+    }
+}
+
+
+@media (max-width: 480px) {
+    .dev-console { height: 160px; }
+
+    .dev-monitor {
+        width: 170px;
+        right: 4px;
+        top: 44px;
+        font-size: 0.6rem;
+        padding: 8px 10px;
+    }
+
+    .dev-monitor-grid { gap: 1px 4px; }
+
+    .dev-toolbar {
+        left: 4px;
+        padding: 6px 4px;
+        gap: 3px;
+        border-radius: 8px;
+    }
+
+    .dev-toolbar button {
+        font-size: 0.55rem;
+        padding: 3px 6px;
+        min-width: 36px;
+    }
+
+    .dev-command-line input { font-size: 0.75rem; }
+
+    .dev-log-area { font-size: 0.7rem; }
+
+    .dev-badge { display: none; }
+}
+/* ============================================================
+   移动端经典模式增强适配
+   ============================================================ */
+
+@media (max-width: 600px) {
+    /* 顶栏按钮紧凑 */
+    .topbar-controls .ghost-button {
+        padding: 6px 10px;
+        font-size: 0.7rem;
+    }
+
+    .topbar-controls select {
+        padding: 4px 6px;
+        font-size: 0.7rem;
+    }
+
+    /* 角色面板统计项字体缩小 */
+    .stat-list > div {
+        font-size: 0.75rem;
+        padding: 4px 0;
+    }
+
+    /* 操作按钮占满宽度 */
+    .action-area .action-button {
+        flex: 1 0 auto;
+        min-width: 60px;
+        font-size: 0.75rem;
+        padding: 8px 6px;
+    }
+
+    /* 房间列表更紧凑 */
+    .room-badge {
+        padding: 3px 6px;
+        font-size: 0.6rem;
+    }
+
+    /* 遗物和增益标签 */
+    .relic-badge {
+        padding: 4px 8px;
+        font-size: 0.65rem;
+    }
+
+    /* 日志字体 */
+    .log-list li { font-size: 0.7rem; }
+}
+
+
+@media (max-width: 400px) {
+    /* 更小屏幕下，顶栏完全折叠 */
+    .topbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .topbar-controls { justify-content: space-around; }
+
+    .topbar-controls .ghost-button {
+        padding: 4px 8px;
+        font-size: 0.6rem;
+    }
+
+    .hud-grid { gap: 10px; }
+
+    .panel { padding: 10px; }
+
+    .panel h2 { font-size: 0.9rem; }
+
+    /* 战斗按钮三列均分 */
+    .action-area .action-button {
+        font-size: 0.7rem;
+        padding: 6px 4px;
+        min-width: 50px;
+    }
+}
+/* ============================================================
+   模态框 - 移动端优化
+   ============================================================ */
+
+@media (max-width: 480px) {
+    .modal-content {
+        width: min(96vw, 320px);
+        padding: 14px;
+        max-height: 85vh;
+    }
+
+    .modal-header h3 { font-size: 1rem; }
+
+    .modal-close {
+        font-size: 1.3rem;
+        padding: 2px 6px;
+    }
+
+    .condition-item { padding: 10px; }
+
+    .condition-item strong { font-size: 0.8rem; }
+
+    .condition-item p { font-size: 0.7rem; }
+
+    .changelog-item { padding: 8px 10px; }
+
+    .changelog-item .version { font-size: 0.8rem; }
+
+    .changelog-item ul {
+        font-size: 0.7rem;
+        padding-left: 14px;
+    }
+
+    /* 试炼商店 */
+    #trialShopItems .condition-item { padding: 8px; }
+
+    .floor-panel { padding: 6px 10px; }
+
+    .floor-panel .big-label { font-size: 0.9rem; }
+
+    .floor-panel .room-badge {
+        font-size: 0.6rem;
+        padding: 2px 6px;
+    }
+
+    .status-panel {
+        padding: 6px 10px;
+        min-height: 80px;
+        gap: 1px;
+    }
+
+    .status-panel .status-item {
+        font-size: 0.7rem;
+        padding: 2px 4px;
+    }
+
+    .status-panel .status-item .status-label { font-size: 0.65rem; }
+
+    .status-panel .status-item .status-value { font-size: 0.7rem; }
+}
+/* ============================================================
+   移动端 - 顶栏按钮间距压缩 & 开始界面隐藏优化
+   ============================================================ */
+
+@media (max-width: 600px) {
+    .topbar-controls { gap: 4px; }
+
+    .topbar-controls .ghost-button {
+        padding: 4px 8px;
+        font-size: 0.65rem;
+    }
+
+    .topbar-controls select {
+        padding: 4px 6px;
+        font-size: 0.65rem;
+    }
+
+    .topbar { gap: 4px; }
+
+    .right-col {
+        gap: 10px; /* 减小右侧列内部间距 */
+    }
+
+    /* 层级进度面板 */
+    .floor-panel { padding: 10px 12px; }
+
+    .floor-panel .big-label { font-size: 1rem; }
+
+    .floor-panel .progress-line { font-size: 0.7rem; }
+
+    .floor-panel .room-badge {
+        font-size: 0.65rem;
+        padding: 3px 8px;
+    }
+
+    /* 状态面板 */
+    .status-panel {
+        padding: 8px 12px;
+        min-height: 80px;
+        gap: 2px;
+    }
+
+    .status-panel .status-item {
+        font-size: 0.75rem;
+        padding: 3px 4px;
+    }
+
+    .status-panel .status-item .status-label { font-size: 0.7rem; }
+
+    .status-panel .status-item .status-value { font-size: 0.75rem; }
+}
+
+
+@media (max-width: 768px) {
+    /* 窄屏下 .settings-list 降级成单列，跨列声明会自动失效，无需额外处理 */
+    .settings-item-wide { grid-column: auto; }
+}
+
+
+@media (max-width: 480px) {
+    .setting-item-cards { gap: 8px; }
+    .card-choice { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .card-choice-option { padding: 8px 9px; }
+    .card-choice-note { font-size: 0.6rem; }
+}
+/* 移动端适配 */
+
+@media (max-width: 480px) {
+    .save-slot-card { padding: 10px 12px; }
+
+    .save-slot-card .save-slot-name { font-size: 0.85rem; }
+
+    .save-slot-card .save-slot-info { font-size: 0.7rem; }
+
+    .save-slot-card .save-action-btn {
+        font-size: 0.6rem;
+        padding: 3px 10px;
+    }
+
+    .save-slot-card .save-slot-actions { gap: 4px; }
+}
+/* ===== 环境标签移动端强制显示 ===== */
+
+@media (max-width: 768px) {
+    .floor-header {
+        gap: 2px 6px;
+        min-height: 24px;
+    }
+
+    .big-label {
+        font-size: 0.85rem;
+        flex: 0 0 auto;
+    }
+
+    .environment-display {
+        font-size: 0.6rem;
+        padding: 1px 8px;
+        flex: 0 1 auto;
+        max-width: 100%;
+        display: inline-block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+
+
+@media (max-width: 480px) {
+    .floor-header {
+        gap: 2px 4px;
+        min-height: 20px;
+        flex-wrap: wrap;
+    }
+
+    .big-label {
+        font-size: 0.72rem;
+        flex: 0 0 auto;
+    }
+
+    .environment-display {
+        font-size: 0.5rem;
+        padding: 1px 6px;
+        flex: 0 1 auto;
+        max-width: 100%;
+        display: inline-block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        order: 1;
+    }
+}
+/* ============================================================
+   平板适配（768px ~ 1200px）
+   覆盖小米平板4等中等尺寸设备
+   ============================================================ */
+
+@media (min-width: 768px) and (max-width: 1200px) {
+    /* 网格改为单列，让内容有足够宽度 */
+    .hud-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    /* 右侧列正常排列 */
+    .right-col {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .right-col .floor-panel {
+        flex: 2 1 60%;
+        min-width: 200px;
+    }
+
+    .right-col .status-panel {
+        flex: 1 1 30%;
+        min-width: 160px;
+    }
+
+    /* 角色面板高度限制，避免太长 */
+    .stat-list { max-height: 260px; }
+
+    /* 事件面板增大高度 */
+    .main-panel { min-height: 180px; }
+
+    .event-title { font-size: 1.2rem; }
+
+    .event-text {
+        font-size: 0.95rem;
+        min-height: 40px;
+    }
+
+    /* 操作按钮换行显示，不再拥挤 */
+    .action-area { gap: 8px; }
+
+    .action-area .action-button {
+        padding: 8px 16px;
+        font-size: 0.85rem;
+        flex: 0 1 auto;
+        min-width: 80px;
+    }
+
+    /* 顶栏按钮间距 */
+    .topbar-controls .ghost-button {
+        padding: 4px 10px;
+        font-size: 0.7rem;
+    }
+
+    .topbar-controls select {
+        font-size: 0.7rem;
+        padding: 4px 8px;
+    }
+
+    /* 遗物和增益标签 */
+    .relic-badge {
+        padding: 6px 10px;
+        font-size: 0.75rem;
+    }
+
+    /* 日志 */
+    .log-list li {
+        font-size: 0.75rem;
+        padding: 2px 0 2px 12px;
+    }
+
+    /* 房间列表 */
+    .room-list { gap: 6px; }
+
+    .room-badge {
+        padding: 4px 8px;
+        font-size: 0.7rem;
+    }
+
+    /* ==========================================================
+       模态框平板适配
+       ========================================================== */
+    .modal-content {
+        width: min(80vw, 500px);
+        padding: 20px;
+    }
+
+    /* ==========================================================
+       开始界面平板适配
+       ========================================================== */
+    .start-title { font-size: 3.8rem; }
+
+    .start-button {
+        padding: 14px 48px;
+        font-size: 1.05rem;
+    }
+}
+/* ============================================================
+   小屏平板 / 大屏手机横屏（600px ~ 768px）
+   ============================================================ */
+
+@media (min-width: 600px) and (max-width: 768px) {
+    .hud-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .right-col {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .right-col .floor-panel {
+        flex: 2 1 55%;
+        min-width: 180px;
+    }
+
+    .right-col .status-panel {
+        flex: 1 1 30%;
+        min-width: 140px;
+    }
+
+    .stat-list { max-height: 220px; }
+
+    .main-panel { min-height: 160px; }
+
+    .event-title { font-size: 1.1rem; }
+
+    .event-text { font-size: 0.9rem; }
+
+    .action-area .action-button {
+        padding: 6px 12px;
+        font-size: 0.8rem;
+        min-width: 70px;
+    }
+
+    .topbar-controls .ghost-button {
+        padding: 4px 8px;
+        font-size: 0.65rem;
+    }
+
+    .topbar-controls select {
+        font-size: 0.65rem;
+        padding: 3px 6px;
+    }
+
+    .relic-badge {
+        padding: 4px 8px;
+        font-size: 0.7rem;
+    }
+
+    .log-list li { font-size: 0.7rem; }
+
+    .room-badge {
+        padding: 3px 6px;
+        font-size: 0.65rem;
+    }
+
+    /* 开始界面 */
+    .start-title { font-size: 3rem; }
+
+    .start-button {
+        padding: 12px 36px;
+        font-size: 0.95rem;
+    }
+}
+/* 移动端适配 */
+
+@media (max-width: 480px) {
+    .setting-item { padding: 8px 12px; }
+
+    .setting-label { font-size: 0.8rem; }
+
+    .setting-desc { font-size: 0.6rem; }
+
+    .toggle-switch {
+        width: 40px;
+        height: 24px;
+    }
+
+    .toggle-slider::before {
+        height: 16px;
+        width: 16px;
+        left: 3px;
+        bottom: 3px;
+    }
+
+    .toggle-switch input:checked + .toggle-slider::before { transform: translateX(16px); }
+}
+/* ---- 移动端适配 ---- */
+
+@media (max-width: 480px) {
+    .toast-container {
+        padding-bottom: 12px;
+        max-width: 92vw;
+    }
+
+    .toast-message {
+        padding: 10px 16px;
+        font-size: 0.8rem;
+        border-radius: 10px;
+        min-height: 38px;
+    }
+
+    .toast-message .toast-icon { font-size: 1rem; }
+}
+/* 防止页面缩放时文字过小 */
+
+@media (max-width: 480px) {
+  body {
+    font-size: 14px;
+    -webkit-text-size-adjust: 100%;
+  }
+}
+/* ===== 顶部栏移动端适配 ===== */
+
+@media (max-width: 768px) {
+  .topbar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 10px 14px;
+    gap: 8px;
+  }
+
+  .topbar > div:first-child {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .topbar h1 {
+    font-size: 1.2rem;
+  }
+
+  .topbar .eyebrow {
+    font-size: 0.55rem;
+  }
+
+  .topbar-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    justify-content: flex-start;
+  }
+
+  .topbar-controls .ghost-button {
+    padding: 4px 10px;
+    font-size: 0.6rem;
+    min-height: 30px;
+  }
+
+  .topbar-controls select {
+    padding: 4px 8px;
+    font-size: 0.6rem;
+    min-height: 30px;
+  }
+
+  .topbar-controls label {
+    font-size: 0.6rem;
+    display: flex;
+    align-items: center;
+  }
+}
+
+
+@media (max-width: 480px) {
+  .topbar-controls .ghost-button {
+    padding: 3px 8px;
+    font-size: 0.55rem;
+    min-height: 26px;
+  }
+
+  .topbar-controls select {
+    padding: 3px 6px;
+    font-size: 0.55rem;
+    min-height: 26px;
+    padding-right: 20px;
+  }
+
+  .topbar {
+    padding: 6px 10px;
+    gap: 4px;
+  }
+
+  .topbar h1 {
+    font-size: 1rem;
+  }
+}
+/* ===== HUD网格适配 ===== */
+
+@media (max-width: 860px) {
+  .hud-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .right-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
+
+@media (min-width: 768px) and (max-width: 1200px) {
+  .hud-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .right-col {
+    flex-direction: column;
+  }
+}
+/* ===== 面板内边距统一 ===== */
+
+@media (max-width: 768px) {
+  .panel {
+    padding: 12px 14px;
+    border-radius: 12px;
+  }
+
+  .panel h2 {
+    font-size: 0.7rem;
+    padding-bottom: 6px;
+    margin-bottom: 6px;
+  }
+}
+
+
+@media (max-width: 480px) {
+  .panel {
+    padding: 10px 10px;
+    border-radius: 10px;
+  }
+
+  .panel h2 {
+    font-size: 0.65rem;
+  }
+}
+/* ===== 角色面板适配 ===== */
+
+@media (max-width: 768px) {
+  .stat-list {
+    max-height: 240px;
+  }
+
+  .stat-list > div {
+    padding: 4px 0;
+    font-size: 0.78rem;
+  }
+
+  .stat-list span {
+    font-size: 0.72rem;
+  }
+
+  .stat-list strong {
+    font-size: 0.8rem;
+  }
+}
+
+
+@media (max-width: 480px) {
+  .stat-list {
+    max-height: 180px;
+  }
+
+  .stat-list > div {
+    padding: 3px 0;
+    font-size: 0.7rem;
+  }
+
+  .stat-list span {
+    font-size: 0.65rem;
+  }
+
+  .stat-list strong {
+    font-size: 0.72rem;
+  }
+}
+/* ===== 层级进度适配 ===== */
+
+@media (max-width: 768px) {
+  .big-label {
+    font-size: 1rem;
+  }
+
+  .floor-panel .big-label {
+    font-size: 0.95rem;
+  }
+
+  .floor-panel .progress-line {
+    font-size: 0.7rem;
+  }
+
+  .floor-header {
+    gap: 4px 8px;
+  }
+
+  .environment-display {
+    font-size: 0.65rem;
+    padding: 2px 10px;
+  }
+
+  .room-list {
+    gap: 4px;
+  }
+
+  .room-badge {
+    padding: 3px 8px;
+    font-size: 0.65rem;
+  }
+}
+
+
+@media (max-width: 480px) {
+  .big-label {
+    font-size: 0.85rem;
+  }
+
+  .floor-panel .big-label {
+    font-size: 0.8rem;
+  }
+
+  .floor-panel .progress-line {
+    font-size: 0.6rem;
+  }
+
+  .environment-display {
+    font-size: 0.55rem;
+    padding: 1px 8px;
+  }
+
+  .room-badge {
+    padding: 2px 6px;
+    font-size: 0.55rem;
+  }
+
+  .floor-panel {
+    padding: 8px 10px;
+  }
+}
+/* ===== 状态面板适配 ===== */
+
+@media (max-width: 768px) {
+  .status-panel {
+    padding: 8px 12px;
+    min-height: 80px;
+    gap: 2px;
+  }
+
+  .status-panel .status-item {
+    padding: 3px 4px;
+    font-size: 0.75rem;
+  }
+
+  .status-panel .status-item .status-label {
+    font-size: 0.7rem;
+  }
+
+  .status-panel .status-item .status-value {
+    font-size: 0.75rem;
+  }
+}
+
+
+@media (max-width: 480px) {
+  .status-panel {
+    padding: 6px 8px;
+    min-height: 60px;
+    gap: 1px;
+  }
+
+  .status-panel .status-item {
+    padding: 2px 2px;
+    font-size: 0.68rem;
+  }
+
+  .status-panel .status-item .status-label {
+    font-size: 0.62rem;
+  }
+
+  .status-panel .status-item .status-value {
+    font-size: 0.68rem;
+  }
+}
+/* ===== 遗物/增益面板适配 ===== */
+
+@media (max-width: 768px) {
+  .relic-list {
+    gap: 6px;
+    min-height: 32px;
+  }
+
+  .relic-badge {
+    padding: 4px 10px;
+    font-size: 0.7rem;
+    border-radius: 10px;
+  }
+}
+
+
+@media (max-width: 480px) {
+  .relic-list {
+    gap: 4px;
+    min-height: 26px;
+  }
+
+  .relic-badge {
+    padding: 3px 8px;
+    font-size: 0.6rem;
+    border-radius: 8px;
+  }
+}
+/* ===== 事件面板适配 ===== */
+
+@media (max-width: 768px) {
+  .main-panel {
+    min-height: 160px;
+  }
+
+  .event-title {
+    font-size: 1.1rem;
+    margin: 6px 0 4px;
+  }
+
+  .event-text {
+    font-size: 0.85rem;
+    min-height: 40px;
+    line-height: 1.5;
+  }
+}
+
+
+@media (max-width: 480px) {
+  .main-panel {
+    min-height: 120px;
+  }
+
+  .event-title {
+    font-size: 0.95rem;
+    margin: 4px 0 2px;
+  }
+
+  .event-text {
+    font-size: 0.78rem;
+    min-height: 30px;
+  }
+}
+/* ===== 操作按钮适配 ===== */
+
+@media (max-width: 860px) {
+  .action-area {
+    gap: 6px;
+    margin-top: 12px;
+    min-height: 40px;
+  }
+
+  .action-area .action-button {
+    padding: 8px 12px;
+    font-size: 0.78rem;
+    min-width: 60px;
+    min-height: 38px;
+    flex: 1 0 auto;
+  }
+}
+
+
+@media (max-width: 600px) {
+  .action-area {
+    gap: 4px;
+    margin-top: 8px;
+    min-height: 36px;
+  }
+
+  .action-area .action-button {
+    padding: 6px 8px;
+    font-size: 0.7rem;
+    min-width: 48px;
+    min-height: 34px;
+    border-radius: 8px;
+    flex: 1 0 auto;
+  }
+}
+
+
+@media (max-width: 400px) {
+  .action-area {
+    gap: 3px;
+    margin-top: 6px;
+  }
+
+  .action-area .action-button {
+    padding: 4px 6px;
+    font-size: 0.62rem;
+    min-width: 40px;
+    min-height: 30px;
+    border-radius: 6px;
+  }
+}
+/* ===== Boss 准备按钮适配 ===== */
+
+@media (max-width: 600px) {
+  #bossPrep .action-area .action-button {
+    padding: 6px 10px;
+    font-size: 0.7rem;
+    min-width: 80px;
+  }
+}
+/* ===== 日志面板适配 ===== */
+
+@media (max-width: 768px) {
+  .log-panel {
+    max-height: 150px;
+  }
+
+  .log-list li {
+    padding: 2px 0 2px 12px;
+    font-size: 0.72rem;
+  }
+}
+
+
+@media (max-width: 480px) {
+  .log-panel {
+    max-height: 120px;
+  }
+
+  .log-list li {
+    padding: 2px 0 2px 10px;
+    font-size: 0.65rem;
+  }
+
+  .log-list li::before {
+    left: -6px;
+  }
+}
+/* ===== 记录面板适配 ===== */
+
+@media (max-width: 768px) {
+  .stats-panel .stat-list > div {
+    padding: 3px 0;
+    font-size: 0.72rem;
+  }
+}
+
+
+@media (max-width: 480px) {
+  .stats-panel .stat-list > div {
+    padding: 2px 0;
+    font-size: 0.65rem;
+  }
+}
+/* ===== 侧边栏移动端适配 ===== */
+
+@media (max-width: 480px) {
+  .sidebar {
+    width: 280px;
+    right: -300px;
+  }
+
+  .sidebar.open {
+    right: 0;
+  }
+
+  .sidebar-header {
+    padding: 14px 16px 12px;
+  }
+
+  .sidebar-title {
+    font-size: 0.9rem;
+  }
+
+  .sidebar-body {
+    padding: 12px 14px;
+  }
+
+  .sidebar-cheat-btn {
+    padding: 10px 14px;
+    font-size: 0.85rem;
+    margin-bottom: 10px;
+    min-height: 44px;
+  }
+
+  .sidebar-placeholder span {
+    font-size: 2rem;
+  }
+
+  .sidebar-placeholder p {
+    font-size: 0.8rem;
+  }
+
+  .sidebar-toggle {
+    width: 40px;
+    height: 40px;
+    font-size: 1rem;
+    bottom: 12px;
+    right: 12px;
+  }
+}
+
+
+@media (max-width: 380px) {
+  .sidebar {
+    width: 240px;
+    right: -260px;
+  }
+
+  .sidebar-cheat-btn {
+    padding: 8px 12px;
+    font-size: 0.78rem;
+    min-height: 38px;
+  }
+}
+/* ===== 模态框适配 ===== */
+
+@media (max-width: 768px) {
+  .modal-content {
+    width: min(92vw, 480px);
+    padding: 18px 16px;
+    max-height: 92vh;
+    border-radius: 14px;
+  }
+
+  .modal-header h3 {
+    font-size: 1rem;
+  }
+
+  .modal-close {
+    font-size: 1.4rem;
+    padding: 2px 8px;
+  }
+
+  .condition-item {
+    padding: 10px 12px;
+  }
+
+  .condition-item strong {
+    font-size: 0.85rem;
+  }
+
+  .condition-item p {
+    font-size: 0.75rem;
+  }
+
+  .condition-progress {
+    font-size: 0.78rem;
+  }
+}
+
+
+@media (max-width: 480px) {
+  .modal-content {
+    width: min(96vw, 360px);
+    padding: 14px 12px;
+    max-height: 90vh;
+    border-radius: 12px;
+  }
+
+  .modal-header {
+    margin-bottom: 12px;
+  }
+
+  .modal-header h3 {
+    font-size: 0.9rem;
+  }
+
+  .modal-close {
+    font-size: 1.2rem;
+    padding: 2px 6px;
+  }
+
+  .condition-item {
+    padding: 8px 10px;
+    border-radius: 10px;
+  }
+
+  .condition-item strong {
+    font-size: 0.78rem;
+  }
+
+  .condition-item p {
+    font-size: 0.68rem;
+  }
+
+  .condition-progress {
+    font-size: 0.7rem;
+  }
+}
+/* 存档管理模态框特殊适配 */
+
+@media (max-width: 480px) {
+  .save-slot-card {
+    padding: 8px 10px;
+  }
+
+  .save-slot-card .save-slot-name {
+    font-size: 0.78rem;
+  }
+
+  .save-slot-card .save-slot-info {
+    font-size: 0.65rem;
+  }
+
+  .save-slot-card .save-action-btn {
+    padding: 2px 8px;
+    font-size: 0.55rem;
+  }
+}
+/* ===== 图鉴适配 ===== */
+
+@media (max-width: 768px) {
+  .encyclopedia-categories .category-btn {
+    padding: 6px 14px;
+    font-size: 0.8rem;
+  }
+}
+
+
+@media (max-width: 480px) {
+  .encyclopedia-categories {
+    gap: 4px;
+  }
+
+  .encyclopedia-categories .category-btn {
+    padding: 4px 10px;
+    font-size: 0.68rem;
+    border-radius: 999px;
+  }
+
+  #encyclopediaList .condition-item {
+    padding: 8px 10px;
+  }
+
+  #encyclopediaList .condition-item strong {
+    font-size: 0.75rem;
+  }
+
+  #encyclopediaList .condition-item p {
+    font-size: 0.65rem;
+  }
+}
+/* ===== 更新日志适配 ===== */
+
+@media (max-width: 768px) {
+  .changelog-item {
+    padding: 10px 12px;
+  }
+
+  .changelog-item .version {
+    font-size: 0.9rem;
+  }
+
+  .changelog-item ul {
+    font-size: 0.78rem;
+    padding-left: 16px;
+  }
+}
+
+
+@media (max-width: 480px) {
+  .changelog-list {
+    gap: 10px;
+    max-height: 400px;
+  }
+
+  .changelog-item {
+    padding: 8px 10px;
+  }
+
+  .changelog-item .version {
+    font-size: 0.8rem;
+  }
+
+  .changelog-item ul {
+    font-size: 0.7rem;
+    padding-left: 14px;
+    line-height: 1.6;
+  }
+}
+/* ===== 作弊面板适配 ===== */
+
+@media (max-width: 768px) {
+  #cheatModal .modal-content {
+    max-width: 520px;
+  }
+
+  .cheat-stats-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .cheat-stat-item input {
+    padding: 5px 8px;
+    font-size: 0.8rem;
+  }
+
+  .cheat-stat-item label {
+    font-size: 0.65rem;
+  }
+
+  .cheat-section {
+    padding: 10px 12px;
+  }
+
+  .cheat-section-title {
+    font-size: 0.85rem;
+  }
+}
+
+
+@media (max-width: 480px) {
+  .cheat-stats-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+  }
+
+  .cheat-stat-item input {
+    padding: 4px 6px;
+    font-size: 0.72rem;
+    min-height: 32px;
+  }
+
+  .cheat-stat-item label {
+    font-size: 0.58rem;
+  }
+
+  .cheat-section {
+    padding: 8px 10px;
+    margin-bottom: 10px;
+  }
+
+  .cheat-section-title {
+    font-size: 0.78rem;
+    margin-bottom: 8px;
+  }
+
+  .cheat-select {
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    min-height: 34px;
+  }
+
+  .cheat-add-btn {
+    padding: 6px;
+    font-size: 0.75rem;
+    min-height: 34px;
+  }
+
+  .cheat-apply-btn {
+    min-height: 32px;
+    font-size: 0.75rem;
+    padding: 4px 8px;
+  }
+
+  .cheat-password-input {
+    padding: 8px 12px;
+    font-size: 0.85rem;
+  }
+
+  .cheat-password-confirm {
+    padding: 10px;
+    font-size: 0.85rem;
+  }
+
+  .cheat-password-hint {
+    font-size: 0.8rem;
+    margin-bottom: 12px;
+  }
+
+  .cheat-password-toggle {
+    padding: 6px 10px;
+    font-size: 0.9rem;
+    min-width: 36px;
+  }
+}
+/* 作弊面板试炼修改区特殊适配 */
+
+@media (max-width: 480px) {
+  .cheat-stat-item[style*="grid-column: span 2;"] {
+    grid-column: 1 / -1 !important;
+  }
+
+  .cheat-stat-item[style*="grid-column: span 2;"] input {
+    font-size: 0.72rem;
+  }
+}
+/* 阈值取 720 而不是 900：横屏手机（≈800 宽）刚好落在 3 列里 ——
+   14 项分 3 列每列才 4~6 行，一屏基本够；降到 2 列会让每列涨到 7~10 行，
+   内容直接翻倍要滚动，横版的意义也就没了。 */
+
+@media (max-width: 720px) {
+  #settingsModal .settings-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+@media (max-width: 620px) {
+  #settingsModal .modal-content {
+    width: min(94vw, 460px);
+    max-width: min(94vw, 460px);
+  }
+
+  #settingsModal .settings-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+}
+
+
+@media (max-width: 768px) {
+  .setting-item {
+    padding: 8px 12px;
+  }
+
+  .setting-label {
+    font-size: 0.8rem;
+  }
+
+  .setting-desc {
+    font-size: 0.65rem;
+  }
+}
+
+
+@media (max-width: 480px) {
+  .setting-item {
+    padding: 6px 10px;
+    border-radius: 8px;
+  }
+
+  .setting-label {
+    font-size: 0.72rem;
+  }
+
+  .setting-desc {
+    font-size: 0.58rem;
+  }
+
+  .toggle-switch {
+    width: 36px;
+    height: 22px;
+  }
+
+  .toggle-slider::before {
+    height: 14px;
+    width: 14px;
+    left: 3px;
+    bottom: 3px;
+  }
+
+  .toggle-switch input:checked + .toggle-slider::before {
+    transform: translateX(14px);
+  }
+}
+/* ===== 试炼商店适配 ===== */
+
+@media (max-width: 768px) {
+  #trialShopItems .condition-item {
+    padding: 10px 12px;
+  }
+
+  #trialShopItems .condition-item strong {
+    font-size: 0.8rem;
+  }
+
+  #trialShopItems .condition-item span {
+    font-size: 0.7rem;
+  }
+
+  #trialShopItems .condition-item p {
+    font-size: 0.65rem;
+  }
+}
+
+
+@media (max-width: 480px) {
+  #trialShopItems .condition-item {
+    padding: 8px 10px;
+  }
+
+  #trialShopItems .condition-item strong {
+    font-size: 0.72rem;
+  }
+
+  #trialShopItems .condition-item span {
+    font-size: 0.62rem;
+  }
+
+  #trialShopItems .condition-item p {
+    font-size: 0.58rem;
+  }
+}
+/* ===== 开始界面适配 ===== */
+
+@media (max-width: 768px) {
+  .start-title {
+    font-size: 3.2rem;
+  }
+
+  .start-welcome {
+    font-size: 1rem;
+  }
+
+  .start-subtitle {
+    font-size: 0.85rem;
+    margin-bottom: 28px;
+  }
+
+  .start-button {
+    padding: 14px 44px;
+    font-size: 1rem;
+  }
+
+  .start-version {
+    font-size: 0.6rem;
+  }
+
+  .start-changelog-btn {
+    font-size: 0.7rem;
+    padding: 6px 14px;
+  }
+}
+
+
+@media (max-width: 480px) {
+  .start-title {
+    font-size: 2.4rem;
+  }
+
+  .start-welcome {
+    font-size: 0.8rem;
+  }
+
+  .start-subtitle {
+    font-size: 0.7rem;
+    margin-bottom: 20px;
+  }
+
+  .start-button {
+    padding: 12px 32px;
+    font-size: 0.85rem;
+    min-height: 44px;
+  }
+
+  .start-version {
+    font-size: 0.5rem;
+    margin-top: 16px;
+  }
+
+  .start-changelog-btn {
+    font-size: 0.55rem;
+    padding: 4px 10px;
+    top: 10px;
+    right: 12px;
+    min-height: 28px;
+  }
+
+  .start-content {
+    padding: 12px;
+  }
+
+  .start-logo {
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+}
+
+
+@media (max-width: 380px) {
+  .start-title {
+    font-size: 2rem;
+  }
+
+  .start-welcome {
+    font-size: 0.7rem;
+  }
+
+  .start-subtitle {
+    font-size: 0.6rem;
+    margin-bottom: 16px;
+  }
+
+  .start-button {
+    padding: 10px 24px;
+    font-size: 0.75rem;
+    min-height: 38px;
+  }
+}
+/* ===== 滚动条优化 ===== */
+
+@media (max-width: 768px) {
+  ::-webkit-scrollbar {
+    width: 3px;
+    height: 3px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border-radius: 2px;
+  }
+}
+/* ===== 防止内容溢出 ===== */
+
+@media (max-width: 480px) {
+
+  .stat-list,
+  .log-panel,
+  .changelog-list,
+  .save-manager-list {
+    word-break: break-word;
+  }
+
+  /* 数字不换行 */
+  .stat-list strong {
+    white-space: nowrap;
+  }
+}
+/* ===== 平板横屏优化 ===== */
+
+@media (min-width: 768px) and (max-width: 1024px) and (orientation: landscape) {
+  .hud-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .right-col {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .right-col .floor-panel {
+    flex: 2 1 55%;
+  }
+
+  .right-col .status-panel {
+    flex: 1 1 35%;
+  }
+}
+/* ===== 手机横屏优化 ===== */
+
+@media (max-width: 768px) and (orientation: landscape) {
+
+  .hud-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .right-col {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .right-col .floor-panel {
+    flex: 2 1 50%;
+  }
+
+  .right-col .status-panel {
+    flex: 1 1 30%;
+  }
+}
+/* ============================================================
+   移动端适配（平板 / 手机 / 小屏手机）
+   ============================================================ */
+
+@media (max-width: 768px) {
+  #floorEnvironment,
+  .environment-display {
+    font-size: 0.62rem;
+    padding: 2px 8px;
+    max-width: 100%;
+  }
+}
+
+
+@media (max-width: 480px) {
+  #floorEnvironment,
+  .environment-display {
+    font-size: 0.55rem;
+    padding: 1px 7px;
+    order: 1;
+    flex: 0 1 auto;
+  }
+}
+
+
+@media (max-width: 380px) {
+  #floorEnvironment,
+  .environment-display {
+    font-size: 0.5rem;
+    padding: 1px 6px;
+  }
+}
+/* 小屏进一步缩小字号，保证不换行 */
+
+@media (max-width: 768px) {
+  #customDifficultyPanel [id$="Value"] {
+    font-size: 0.62rem;
+  }
+}
+
+
+@media (max-width: 480px) {
+  #customDifficultyPanel [id$="Value"] {
+    font-size: 0.55rem;
+    letter-spacing: -0.04em;
+  }
+}
+/* ============================================================
+   自定义难度面板：规则区/高级区/工具栏移动端适配（补漏）
+   ============================================================ */
+/* ---------- 平板及以下（≤768px） ---------- */
+
+@media (max-width: 768px) {
+    /* 规则网格：3列 → 2列，最小宽度放宽，消除横向溢出 */
+    .custom-rule-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px 12px;
+    }
+    /* 高级网格：5列 → 2列 */
+    .custom-advanced-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px 12px;
+    }
+    /* 工具栏允许换行，防止警告提示顶开布局 */
+    .custom-difficulty-toolbar {
+        flex-wrap: wrap;
+        row-gap: 6px;
+    }
+}
+/* ---------- 手机（≤480px） ---------- */
+
+@media (max-width: 480px) {
+    /* 规则网格与高级网格全部降为单列 */
+    .custom-rule-grid,
+    .custom-advanced-grid {
+        grid-template-columns: 1fr;
+        gap: 6px;
+    }
+    /* 规则项：小屏允许内部换行，label 稍微压小 */
+    .custom-rule-item {
+        flex-wrap: wrap;
+        padding: 8px 10px;
+    }
+    .custom-rule-text label {
+        font-size: 0.65rem;
+    }
+    .custom-rule-text small {
+        font-size: 0.55rem;
+    }
+    /* 参数区间距同步收紧 */
+    .custom-difficulty-panel {
+        padding: 12px 12px;
+    }
+    .custom-difficulty-grid {
+        gap: 8px 10px;
+    }
+    /* 警告提示在小屏不抢宽度 */
+    .custom-difficulty-warning {
+        white-space: normal;
+        flex: 1 1 100%;
+        order: 3;
+    }
+}
+
+
+@media (max-width: 560px) {
+    .t2d-lb-field input[type="range"] { width: 62px; }
+    .trial2d-layout-bar { font-size: 0.7rem; }
+}
+/* 移动端：2D 舞台降高，避免挤压面板 */
+
+@media (max-width: 768px) {
+    .trial2d-canvas-host {
+        height: 220px;
+    }
+    .trial2d-hint {
+        display: none;
+    }
+}
+
+
+@media (max-width: 480px) {
+    .trial2d-canvas-host {
+        height: 170px;
+    }
+}
+/* ============================================================
+   矮视口弹窗适配（手机横屏，例如 800×360）
+   ------------------------------------------------------------
+   必须放在样式表最末尾：本文件前面还有一段
+   @media (min-width: 768px) and (max-width: 1200px) 的
+   `.modal-content { width: min(80vw,500px); padding: 20px }`，
+   手机横屏的 800px 宽正好落进那个区间，同优先级下先出现的会被它盖掉。
+
+   两件事：
+     1. 弹窗几乎撑满可视高度、内边距压扁 → 横屏下 14 项设置基本一屏可见；
+     2. 显式声明 touch-action: pan-y，保证弹窗内始终能纵向触摸滚动。
+        （真正的元凶是 body 上的 touch-action: none，已在那里修掉。）
+   ============================================================ */
+
+@media (max-height: 560px) {
+  .modal-content {
+    /* 优先用 JS 实测的真实可视高度（避开移动端地址栏），没量到则退回 100vh */
+    max-height: calc(100vh - 12px);
+    max-height: calc(var(--trial2d-vh, 100vh) - 12px);
+    padding: 12px 14px;
+    border-radius: 14px;
+    touch-action: pan-y;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .modal-header {
+    margin-bottom: 10px;
+  }
+
+  .modal-header h3 {
+    font-size: 1rem;
+    margin: 0;
+  }
+
+  .modal-close {
+    font-size: 1.3rem;
+    padding: 2px 8px;
+  }
+
+  .settings-list {
+    gap: 8px;
+  }
+
+  .setting-item {
+    padding: 6px 10px;
+    border-radius: 8px;
+  }
+
+  .setting-label {
+    font-size: 0.78rem;
+  }
+
+  .setting-desc {
+    font-size: 0.62rem;
+  }
+}
+/* 矮视口 + 宽视口（横屏手机 ≈800×360）：设置面板已经是横版三列，
+   这里只补"更扁"的那一半 —— 压缩内边距与行距，让 14 项尽量一屏看完。
+   列数保持 3：4 列会把「2D 试炼按键自定义」这类长标签挤到换行。 */
+
+@media (max-height: 560px) and (min-width: 600px) {
+  #settingsModal .modal-content {
+    width: min(96vw, 900px);
+    /* !important 保留：这是对"任何更宽规则"的最终收口，
+       横屏手机上必须真正铺开，否则三列会各自挤成一条 */
+    max-width: min(96vw, 900px) !important;
+    padding: 16px;
+  }
+
+  #settingsModal .settings-list {
+    /* 必须显式写回 3 列：上面 (max-width: 720px) 的降级规则对这个视口也成立，
+       不写就会在横屏手机上塌成 2 列，内容高度翻倍、必须滚动才能看完。 */
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px 16px;
+  }
+
+  #settingsModal .settings-group {
+    gap: 7px;
+  }
+
+  #settingsModal .settings-group-title {
+    padding-bottom: 5px;
+  }
+
+  #settingsModal .setting-item {
+    padding: 6px 10px;
+  }
+
+  #settingsModal .setting-desc {
+    font-size: 0.62rem;
+  }
+
+  #settingsModal .settings-foot {
+    margin-top: 12px;
+  }
+}
+/* 省电模式 / 减弱动态效果：动画会额外吃电，转圈改成静态环 */
+
+@media (prefers-reduced-motion: reduce) {
+  .trial2d-boot-spinner { animation: none; }
+}
+
+@media (max-height: 420px) {
+  .trial2d-fallback-standalone { justify-content: flex-start; gap: 7px; padding: 16px 14px; }
+  .trial2d-fallback-standalone .trial2d-fallback-icon { font-size: 1.3rem; }
+  .trial2d-fallback-standalone .trial2d-fallback-title { font-size: 0.98rem; }
+}

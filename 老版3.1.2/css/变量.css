@@ -1,0 +1,81 @@
+/* L0 · 变量：颜色 / 字号 / 间距 / 圆角 / 阴影 / 层级 / 动效时长
+   这一层不依赖任何东西；后面六层都靠它。 */
+
+:root {
+    color-scheme: dark;
+    font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+    --bg: #090b14;
+    --panel: rgba(18, 24, 40, 0.94);
+    --panel-strong: #161d33;
+    --text: #f3f6ff;
+    --muted: #90a2c8;
+    --accent: #73f0b4;
+    --accent-2: #ffcf6b;
+    --danger: #ff5d7a;
+    --gold: #f7b731;
+}
+/* ============================================================
+   开发者模式样式
+   ============================================================ */
+/* 开发者模式主色调 */
+
+:root {
+    --dev-primary: #f7a623;
+    --dev-primary-dark: #c77d1e;
+    --dev-bg: rgba(15, 22, 44, 0.97);
+    --dev-panel: rgba(247, 166, 35, 0.08);
+    --dev-border: rgba(247, 166, 35, 0.25);
+    --dev-text: #f3f6ff;
+    --dev-muted: #b8a88a;
+    --dev-danger: #ff5d7a;
+    --dev-success: #73f0b4;
+}
+/* ===== 全局变量增强 ===== */
+
+:root {
+    --bg-primary: #070b18;
+    --bg-secondary: #0d1428;
+    --bg-panel: rgba(18, 28, 54, 0.85);
+    --bg-panel-alt: #19254a;
+    --bg-panel-hover: #1c2a52;
+    --text-primary: #f0f4ff;
+    --text-secondary: #a8bce0;
+    --text-muted: #6a7fa0;
+    --accent-cyan: #5fd0e0;
+    --accent-purple: #9a8ef0;
+    --accent-gold: #f0d06a;
+    --accent-pink: #e87090;
+    --color-success: #5fd0a8;
+    --color-danger: #e86878;
+    --color-warning: #f0c04a;
+    --border-subtle: rgba(255, 255, 255, 0.06);
+    --shadow-soft: 0 8px 28px rgba(0, 0, 0, 0.5);
+    --radius-sm: 8px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+    --radius-xl: 28px;
+}
+/* ============================================================
+   P4-4b · 视觉令牌 + 统一收口层
+   ------------------------------------------------------------
+   为什么是"收口层"而不是回头去改上面那 8000 行：这份样式表是分段追加出来的，
+   `.panel` 与 `.action-button` 各有两处定义（179/3220、357/3356），后者覆盖前者。
+   直接改老规则必须逐处判断"有没有被后来的覆盖"，风险远高于收益；
+   这里把**视觉常量**提成令牌并在末尾统一收口。
+
+   数值的来源不是新发明的，而是与**画内面板**对齐：引擎 UI.panel = 0x0f162c、
+   panelR = 18、boxR = 10、panelLineAlpha = 0.12 —— 两边本来就是同一套设计语言，
+   只是之前各写各的（`:root --panel` 还是第三个值 rgba(18,24,40,.94)）。
+   ============================================================ */
+
+:root {
+    --panel-modal: rgba(15, 22, 44, 0.98);   /* 模态框底（= 画内 UI.panel） */
+    --panel-card: rgba(18, 24, 40, 0.74);    /* 面板内嵌卡片（= 画内 UI.box） */
+    --panel-line: rgba(255, 255, 255, 0.12); /* 面板描边（= 画内 panelLineAlpha） */
+    --radius-lg: 18px;                       /* 面板圆角（= 画内 panelR） */
+    --radius-md: 10px;                       /* 卡片圆角（= 画内 boxR） */
+    --radius-sm: 6px;                        /* 控件圆角（= 画内动作按钮的上限） */
+    --shadow-modal: 0 20px 60px rgba(0, 0, 0, 0.5);
+    --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.32);
+    --shadow-raise: 0 2px 8px rgba(0, 0, 0, 0.24);
+}

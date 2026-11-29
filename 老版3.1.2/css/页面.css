@@ -1,0 +1,1988 @@
+/* L3 · 页面：开始界面 / 侧边栏 / 图鉴 / 设置 / 存档管理 / 作弊 / 开发者 / 文字界面布局
+   只允许依赖 L0–L2。 */
+
+/* ===== 应用容器 ===== */
+
+.app-shell {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 24px;
+    animation: fadeIn 0.6s ease;
+}
+/* ===== 顶栏 ===== */
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 20px;
+    margin-bottom: 18px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-soft);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+
+.topbar-left {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+}
+
+
+.topbar .eyebrow {
+    margin: 0;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--accent-cyan);
+    opacity: 0.7;
+}
+
+
+.topbar h1 {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 0.04em;
+}
+
+
+.topbar-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+
+.topbar-controls label {
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    margin-right: 0;
+}
+
+
+.topbar-controls select {
+    padding: 5px 12px 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: rgba(0, 0, 0, 0.3);
+    color: var(--text-primary);
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: border-color 0.25s;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5'%3E%3Cpath d='M1 1l3 3 3-3' stroke='%236a7fa0' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 26px;
+}
+
+
+.topbar-controls select:hover { border-color: rgba(95, 208, 224, 0.3); }
+
+
+.topbar-controls select:focus {
+    outline: none;
+    border-color: var(--accent-cyan);
+}
+
+
+.topbar-controls select option {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+}
+/* ===== HUD 网格 ===== */
+
+.hud-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+
+.panel {
+    background: var(--panel);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+    transition: border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+
+.panel:hover { border-color: rgba(255,255,255,0.14); }
+/* ===== 角色面板 ===== */
+
+.stat-list {
+    max-height: 320px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+
+.stat-list::-webkit-scrollbar { width: 4px; }
+
+
+.stat-list::-webkit-scrollbar-track {
+    background: rgba(255,255,255,0.04);
+    border-radius: 4px;
+}
+
+
+.stat-list::-webkit-scrollbar-thumb {
+    background: rgba(115, 240, 180, 0.3);
+    border-radius: 4px;
+}
+
+
+.stat-list > div {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    transition: background 0.3s ease, padding-left 0.3s ease;
+    border-radius: 6px;
+    padding-left: 4px;
+}
+
+
+.stat-list > div:last-child { border-bottom: none; }
+
+
+.stat-list > div:hover {
+    background: rgba(255,255,255,0.03);
+    padding-left: 10px;
+}
+
+
+.stat-list span { color: var(--muted); }
+/* ===== 层级进度 ===== */
+
+.big-label {
+    font-size: 1.3rem;
+    margin-bottom: 10px;
+    color: var(--accent-2);
+    transition: all 0.3s ease;
+}
+
+
+.progress-line {
+    color: var(--muted);
+    margin-bottom: 12px;
+}
+
+
+.room-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+/* ===== 遗物面板 ===== */
+
+.relic-panel { margin-bottom: 16px; }
+/* ===== 主事件面板 ===== */
+
+.main-panel {
+    margin-bottom: 16px;
+    min-height: 200px;
+}
+
+
+.event-title {
+    font-size: 1.3rem;
+    margin: 10px 0 6px;
+    color: var(--accent);
+    transition: all 0.3s ease;
+}
+
+
+.event-text {
+    color: var(--muted);
+    line-height: 1.7;
+    min-height: 54px;
+    transition: all 0.3s ease;
+}
+/* ===== 操作区 ===== */
+
+.action-area {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+    min-height: 50px;
+}
+/* ===== 条件列表 ===== */
+
+.conditions-list {
+    display: grid;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+/* ===== 日志 ===== */
+
+.log-panel {
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+
+.log-panel::-webkit-scrollbar { width: 4px; }
+
+
+.log-panel::-webkit-scrollbar-track {
+    background: rgba(255,255,255,0.04);
+    border-radius: 4px;
+}
+
+
+.log-panel::-webkit-scrollbar-thumb {
+    background: rgba(115, 240, 180, 0.3);
+    border-radius: 4px;
+}
+/* ===== 统计面板 ===== */
+
+.stats-panel .stat-list > div { padding: 4px 0; }
+/* ===== 层级横幅 ===== */
+
+.floor-banner {
+    text-align: center;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--accent-2);
+    padding: 20px;
+    animation: bannerIn 0.6s ease, bannerOut 0.6s ease 0.9s forwards;
+    text-shadow: 0 0 60px rgba(247,183,49,0.3);
+}
+/* ============================================================
+   图鉴样式
+   ============================================================ */
+/* ===== 图鉴分类按钮 ===== */
+
+.encyclopedia-categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+    justify-content: center;
+}
+
+
+.encyclopedia-categories .category-btn {
+    padding: 10px 20px;
+    border-radius: 999px;
+    background: rgba(115, 240, 180, 0.12);
+    color: var(--accent);
+    border: 1px solid rgba(115, 240, 180, 0.15);
+    transition: all 0.25s ease;
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+
+
+.encyclopedia-categories .category-btn:hover {
+    background: rgba(115, 240, 180, 0.22);
+    border-color: rgba(115, 240, 180, 0.35);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(115, 240, 180, 0.12);
+}
+
+
+.encyclopedia-categories .category-btn.active {
+    background: rgba(115, 240, 180, 0.25);
+    border-color: var(--accent);
+    box-shadow: 0 0 20px rgba(115, 240, 180, 0.15);
+}
+/* ===== 更新日志 ===== */
+
+.changelog-list {
+    display: grid;
+    gap: 16px;
+    margin-bottom: 18px;
+    max-height: 500px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+
+.changelog-list::-webkit-scrollbar { width: 4px; }
+
+
+.changelog-list::-webkit-scrollbar-track {
+    background: rgba(255,255,255,0.04);
+    border-radius: 4px;
+}
+
+
+.changelog-list::-webkit-scrollbar-thumb {
+    background: rgba(115, 240, 180, 0.3);
+    border-radius: 4px;
+}
+
+
+.changelog-item {
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    transition: all 0.3s ease;
+}
+
+
+.changelog-item:hover {
+    background: rgba(255,255,255,0.07);
+    transform: translateX(4px);
+}
+
+
+.changelog-item .version {
+    color: var(--accent-2);
+    font-weight: 700;
+    font-size: 1.1rem;
+    display: block;
+    margin-bottom: 6px;
+}
+
+
+.changelog-item ul {
+    margin: 4px 0 0;
+    padding-left: 20px;
+    color: var(--muted);
+    line-height: 1.8;
+}
+
+
+.changelog-item ul li { list-style: disc; }
+
+
+.changelog-item ul li::marker { color: var(--accent); }
+/* ============================================================
+   作弊面板样式
+   ============================================================ */
+/* 密码输入框容器 */
+
+.cheat-password-wrapper {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+
+.cheat-password-input {
+    flex: 1;
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 2px solid rgba(255,255,255,0.1);
+    background: rgba(0,0,0,0.4);
+    color: #fff;
+    font-size: 1rem;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    outline: none;
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    letter-spacing: 2px;
+}
+
+
+.cheat-password-input:focus {
+    border-color: var(--danger);
+    box-shadow: 0 0 25px rgba(255, 93, 122, 0.15);
+}
+
+
+.cheat-password-input::placeholder {
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 0;
+}
+/* 密码显示切换按钮 */
+
+.cheat-password-toggle {
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: var(--muted);
+    font-size: 1.1rem;
+    transition: all 0.25s ease;
+    cursor: pointer;
+    flex-shrink: 0;
+    min-width: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+
+.cheat-password-toggle:hover {
+    background: rgba(255,255,255,0.12);
+    border-color: rgba(255,255,255,0.2);
+    transform: scale(1.05);
+}
+
+
+.cheat-password-toggle:active { transform: scale(0.95); }
+/* 密码确认按钮 */
+
+.cheat-password-confirm {
+    flex: 1;
+    padding: 12px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--danger), #cc4a6a);
+    color: #fff;
+    font-weight: 600;
+    font-size: 1rem;
+    border: none;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 20px rgba(255, 93, 122, 0.25);
+    margin-top: 10px;
+}
+
+
+.cheat-password-confirm:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(255, 93, 122, 0.35);
+}
+
+
+.cheat-password-confirm:active { transform: scale(0.97); }
+/* 密码错误提示 */
+
+.cheat-password-error {
+    color: var(--danger);
+    font-size: 0.85rem;
+    margin-top: 10px;
+    text-align: center;
+    display: none;
+    animation: shake 0.4s ease;
+    background: rgba(255, 93, 122, 0.1);
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 93, 122, 0.2);
+}
+/* 作弊面板内的小标题 */
+
+.cheat-section {
+    margin-bottom: 16px;
+    padding: 14px 16px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.06);
+    transition: border-color 0.3s ease;
+}
+
+
+.cheat-section:hover { border-color: rgba(255,255,255,0.12); }
+
+
+.cheat-section-title {
+    margin: 0 0 12px 0;
+    color: var(--accent-2);
+    font-size: 0.95rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+/* 数值修改网格 */
+
+.cheat-stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+
+.cheat-stat-item {
+    display: flex;
+    flex-direction: column;
+}
+
+
+.cheat-stat-item label {
+    color: var(--muted);
+    font-size: 0.7rem;
+    margin-bottom: 2px;
+    letter-spacing: 0.5px;
+}
+
+
+.cheat-stat-item input {
+    width: 100%;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(0,0,0,0.35);
+    color: #fff;
+    font-size: 0.9rem;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    outline: none;
+}
+
+
+.cheat-stat-item input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 20px rgba(115, 240, 180, 0.08);
+}
+
+
+.cheat-stat-item input[type="number"]::-webkit-inner-spin-button,
+.cheat-stat-item input[type="number"]::-webkit-outer-spin-button {
+    opacity: 0.5;
+}
+/* 下拉选择框 */
+
+.cheat-select {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(0,0,0,0.35);
+    color: #fff;
+    font-size: 0.9rem;
+    margin-bottom: 8px;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.3s ease;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23666' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+}
+
+
+.cheat-select:focus { border-color: var(--accent); }
+
+
+.cheat-select option {
+    background: #1a1a2e;
+    color: #fff;
+}
+/* 作弊按钮 - 添加遗物/增益 */
+
+.cheat-add-btn {
+    width: 100%;
+    padding: 8px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    border: none;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+
+.cheat-add-btn:hover { transform: translateY(-2px); }
+
+
+.cheat-add-btn:active { transform: scale(0.97); }
+
+
+.cheat-add-btn.relic {
+    background: linear-gradient(135deg, #2f6f53, #58b57c);
+    color: #fff;
+    box-shadow: 0 4px 15px rgba(47, 111, 83, 0.25);
+}
+
+
+.cheat-add-btn.relic:hover {
+    box-shadow: 0 8px 25px rgba(47, 111, 83, 0.4);
+}
+
+
+.cheat-add-btn.bonus {
+    background: linear-gradient(135deg, #b8860b, #f7b731);
+    color: #1a1a2e;
+    box-shadow: 0 4px 15px rgba(184, 134, 11, 0.25);
+}
+
+
+.cheat-add-btn.bonus:hover {
+    box-shadow: 0 8px 25px rgba(184, 134, 11, 0.4);
+}
+/* 应用数值按钮 */
+
+.cheat-apply-btn {
+    width: 100%;
+    height: 100%;
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #3455ff, #6f7cff);
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 500;
+    border: none;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 15px rgba(52, 85, 255, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+
+.cheat-apply-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(52, 85, 255, 0.35);
+}
+
+
+.cheat-apply-btn:active { transform: scale(0.97); }
+/* 密码层提示文字 */
+
+.cheat-password-hint {
+    color: var(--muted);
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+/* 密码层脚注（P2-4）：说明这道门只是防误触，不是安全措施 */
+
+.cheat-password-note {
+    margin-top: 14px;
+    color: var(--muted);
+    opacity: 0.7;
+    text-align: center;
+    font-size: 0.72rem;
+    line-height: 1.5;
+}
+/* 密码输入行 */
+
+.cheat-password-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+/* 作弊面板标题 */
+
+.cheat-title {
+    color: var(--danger);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+/* ============================================================
+   侧边栏
+   ============================================================ */
+/* 侧边栏切换按钮 - 固定在右下角 */
+
+.sidebar-toggle {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--panel), rgba(18, 24, 40, 0.95));
+    border: 1px solid rgba(255,255,255,0.12);
+    color: var(--text);
+    font-size: 1.4rem;
+    cursor: pointer;
+    z-index: 100001;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(8px);
+}
+
+
+.sidebar-toggle:hover {
+    transform: scale(1.08);
+    border-color: rgba(115, 240, 180, 0.3);
+    box-shadow: 0 6px 32px rgba(0,0,0,0.5);
+}
+
+
+.sidebar-toggle:active { transform: scale(0.94); }
+/* 侧边栏遮罩 */
+
+.sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+    z-index: 100001;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+}
+
+
+.sidebar-overlay.active {
+    opacity: 1;
+    pointer-events: all;
+}
+/* 侧边栏主体 */
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    right: -340px;
+    width: 320px;
+    max-width: 85vw;
+    height: 100vh;
+    background: var(--panel);
+    border-left: 1px solid rgba(255,255,255,0.08);
+    z-index: 100002;
+    padding: 0;
+    transition: right 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: -8px 0 40px rgba(0,0,0,0.3);
+    display: flex;
+    flex-direction: column;
+    backdrop-filter: blur(16px);
+}
+
+
+.sidebar.open { right: 0; }
+/* 侧边栏头部 */
+
+.sidebar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 22px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    flex-shrink: 0;
+}
+
+
+.sidebar-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--accent-2);
+}
+
+
+.sidebar-close {
+    background: rgba(255,255,255,0.06);
+    border: none;
+    color: var(--muted);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+
+.sidebar-close:hover {
+    background: rgba(255,255,255,0.12);
+    color: var(--text);
+    transform: rotate(90deg);
+}
+/* 侧边栏内容区 */
+
+.sidebar-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px;
+}
+
+
+.sidebar-body::-webkit-scrollbar { width: 3px; }
+
+
+.sidebar-body::-webkit-scrollbar-track { background: transparent; }
+
+
+.sidebar-body::-webkit-scrollbar-thumb {
+    background: rgba(115, 240, 180, 0.2);
+    border-radius: 4px;
+}
+/* 占位提示 */
+
+.sidebar-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+}
+
+
+.sidebar-placeholder span {
+    font-size: 2.8rem;
+    margin-bottom: 12px;
+    opacity: 0.4;
+}
+
+
+.sidebar-placeholder p {
+    margin: 0 0 4px;
+    font-size: 0.95rem;
+    color: var(--text);
+}
+
+
+.sidebar-placeholder small {
+    font-size: 0.75rem;
+    color: var(--muted);
+    opacity: 0.6;
+}
+/* ===== 侧边栏作弊按钮 ===== */
+
+.sidebar-cheat-btn {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: rgba(255, 93, 122, 0.12);
+    border: 1px solid rgba(255, 93, 122, 0.2);
+    color: var(--danger);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    margin-bottom: 16px;
+}
+
+
+.sidebar-cheat-btn:hover {
+    background: rgba(255, 93, 122, 0.2);
+    border-color: var(--danger);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(255, 93, 122, 0.15);
+}
+
+
+.sidebar-cheat-btn:active { transform: scale(0.97); }
+/* ============================================================
+   新手引导样式
+   ============================================================ */
+
+.tutorial-overlay {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10001;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(6px);
+    animation: tutorialFadeIn 0.35s ease;
+}
+
+
+.tutorial-card {
+    background: rgba(18, 24, 40, 0.98);
+    border: 1px solid rgba(255, 215, 0, 0.25);
+    border-radius: 20px;
+    padding: 32px 36px;
+    max-width: 480px;
+    width: min(92vw, 480px);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+    animation: tutorialSlideIn 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    position: relative;
+}
+
+
+.tutorial-progress {
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-align: center;
+    letter-spacing: 0.1em;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+}
+
+
+.tutorial-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--accent-2);
+    text-align: center;
+    margin-bottom: 12px;
+    line-height: 1.4;
+}
+
+
+.tutorial-content {
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.8;
+    text-align: center;
+    margin-bottom: 24px;
+    padding: 0 4px;
+}
+
+
+.tutorial-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+
+.tutorial-next {
+    padding: 10px 28px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #2f6f53, #58b57c);
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.9rem;
+    border: none;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 20px rgba(47, 111, 83, 0.3);
+}
+
+
+.tutorial-next:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(47, 111, 83, 0.4);
+}
+
+
+.tutorial-next:active { transform: scale(0.97); }
+
+
+.tutorial-skip {
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.8rem;
+    border: 1px solid rgba(255,255,255,0.08);
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+
+.tutorial-skip:hover {
+    background: rgba(255,255,255,0.06);
+    color: var(--text);
+    border-color: rgba(255,255,255,0.15);
+}
+/* ============================================================
+   开始界面 — 新风格（青紫渐变 + 玻璃态按钮）
+   ============================================================ */
+
+.start-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: radial-gradient(ellipse at 50% 40%, #1a2341 0%, #090b14 70%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+
+.start-screen.hidden {
+    opacity: 0;
+    transform: scale(1.05);
+    pointer-events: none;
+}
+/* ===== 开始界面右上角更新日志按钮 ===== */
+
+.start-changelog-btn {
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--muted);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    z-index: 10;
+    backdrop-filter: blur(4px);
+}
+
+
+.start-changelog-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.2);
+    color: var(--text);
+    transform: translateY(-2px);
+}
+
+
+.start-changelog-btn:active { transform: scale(0.95); }
+
+
+.start-content {
+    text-align: center;
+    position: relative;
+    z-index: 3;
+    padding: 20px;
+}
+/* ===== 标题区域 ===== */
+
+.start-logo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+
+.start-welcome {
+    font-size: 1.2rem;
+    color: var(--muted);
+    letter-spacing: 0.3em;
+    font-weight: 300;
+    animation: fadeInDown 1s ease 0.2s both;
+}
+/* 标题渐变：青→紫（与经典界面一致） */
+
+.start-title {
+    font-size: 4.5rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple), var(--accent-cyan));
+    background-size: 200% 200%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmerTitle 4s ease-in-out infinite, fadeInDown 1s ease 0.4s both;
+    letter-spacing: 0.06em;
+    line-height: 1.6;
+    text-shadow: none;
+}
+
+
+.start-subtitle {
+    color: var(--text-secondary);
+    font-size: 1rem;
+    letter-spacing: 0.4em;
+    margin-top: 4px;
+    margin-bottom: 36px;
+    animation: fadeInDown 1s ease 0.6s both;
+    opacity: 0.6;
+}
+/* ===== 开始按钮 — 玻璃态（与经典界面一致） ===== */
+
+.start-button {
+    padding: 16px 56px;
+    border-radius: 999px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    background: rgba(95, 208, 224, 0.08);
+    color: var(--accent-cyan);
+    border: 1.5px solid rgba(95, 208, 224, 0.25);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    animation: fadeInUp 1s ease 0.8s both;
+    letter-spacing: 0.04em;
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    box-shadow: 0 0 30px rgba(95, 208, 224, 0.05);
+}
+
+
+.start-button:hover {
+    transform: translateY(-3px) scale(1.02);
+    background: rgba(95, 208, 224, 0.16);
+    border-color: rgba(95, 208, 224, 0.5);
+    box-shadow: 0 0 50px rgba(95, 208, 224, 0.15);
+}
+
+
+.start-button:active { transform: scale(0.96); }
+
+
+.start-button::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 40%, rgba(95, 208, 224, 0.08) 50%, transparent 60%);
+    background-size: 200% 100%;
+    animation: btnShine 4s ease-in-out infinite;
+}
+/* ===== 版本号 ===== */
+
+.start-version {
+    color: rgba(255, 255, 255, 0.15);
+    font-size: 0.7rem;
+    margin-top: 24px;
+    letter-spacing: 0.1em;
+    animation: fadeInUp 1s ease 1s both;
+}
+/* ===== 粒子容器（保留原有粒子） ===== */
+
+.start-particles {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
+}
+/* ===== 开始界面背景增强层（保持暗色深渊 + 青紫渐变风格） ===== */
+/* 背景呼吸层：跟随背景渐变的微弱青紫光晕缓慢起伏，增加层次感 */
+
+.start-screen::before {
+    content: '';
+    position: absolute;
+    inset: -20%;
+    z-index: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse at 28% 72%, rgba(95, 208, 224, 0.10), transparent 52%),
+        radial-gradient(ellipse at 74% 22%, rgba(154, 142, 240, 0.12), transparent 52%);
+    animation: abyssBreath 18s ease-in-out infinite alternate;
+}
+/* Canvas 粒子层（深空星 / 萤火尘埃 / 上浮光粒 / 流星 / 点击爆散） */
+
+.start-fx-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+}
+/* 鼠标追踪柔光：跟随指针的青紫色光晕，mix-blend-mode 提亮经过区域 */
+
+.start-cursor-glow {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 420px;
+    height: 420px;
+    margin-left: -210px;
+    margin-top: -210px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(95, 208, 224, 0.10), rgba(154, 142, 240, 0.06) 40%, transparent 70%);
+    mix-blend-mode: screen;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0;
+    transition: opacity 0.6s ease, transform 0.18s ease-out;
+    will-change: transform;
+}
+
+
+.start-cursor-glow.visible {
+    opacity: 1;
+}
+/* ===== 开发者模式切换按钮（侧边栏） ===== */
+
+.dev-toggle-btn {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: rgba(247, 166, 35, 0.12);
+    border: 1px solid rgba(247, 166, 35, 0.2);
+    color: var(--dev-primary);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    margin-bottom: 8px;
+}
+
+
+.dev-toggle-btn:hover {
+    background: rgba(247, 166, 35, 0.2);
+    border-color: var(--dev-primary);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(247, 166, 35, 0.15);
+}
+
+
+.dev-toggle-btn.active {
+    background: rgba(247, 166, 35, 0.2);
+    border-color: var(--dev-primary);
+    box-shadow: 0 0 30px rgba(247, 166, 35, 0.15);
+}
+
+
+.dev-toggle-btn:active { transform: scale(0.97); }
+/* ===== 开发者模式指示器 ===== */
+
+.dev-indicator {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--dev-primary), #f7b731, var(--dev-primary));
+    background-size: 200% 100%;
+    z-index: 99999;
+    animation: devIndicatorShimmer 2s ease-in-out infinite;
+    pointer-events: none;
+}
+/* ===== 开发者模式徽标 ===== */
+
+.dev-badge {
+    position: fixed;
+    top: 8px;
+    right: 80px;
+    padding: 4px 14px;
+    border-radius: 999px;
+    background: rgba(247, 166, 35, 0.15);
+    border: 1px solid rgba(247, 166, 35, 0.3);
+    color: var(--dev-primary);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    z-index: 99999;
+    backdrop-filter: blur(4px);
+    pointer-events: none;
+    text-transform: uppercase;
+}
+/* ===== 开发者控制台 ===== */
+
+.dev-console {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 300px;
+    background: var(--dev-bg);
+    border-top: 2px solid var(--dev-border);
+    z-index: 99998;
+    display: none;
+    flex-direction: column;
+    backdrop-filter: blur(12px);
+    font-family: "JetBrains Mono", "Consolas", "Courier New", monospace;
+    transition: height 0.3s ease;
+}
+
+
+.dev-console.open { display: flex; }
+
+
+.dev-console-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 16px;
+    background: rgba(247, 166, 35, 0.06);
+    border-bottom: 1px solid rgba(247, 166, 35, 0.1);
+    flex-shrink: 0;
+}
+
+
+.dev-console-header span {
+    color: var(--dev-primary);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+}
+
+
+.dev-console-header .dev-console-close {
+    background: transparent;
+    border: none;
+    color: var(--dev-muted);
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 4px 10px;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+}
+
+
+.dev-console-header .dev-console-close:hover {
+    background: rgba(255,255,255,0.06);
+    color: var(--dev-text);
+}
+/* 日志输出区域 */
+
+.dev-log-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 16px;
+    background: rgba(0,0,0,0.3);
+    font-size: 0.8rem;
+    line-height: 1.6;
+}
+
+
+.dev-log-area::-webkit-scrollbar { width: 4px; }
+
+
+.dev-log-area::-webkit-scrollbar-track { background: rgba(255,255,255,0.04); }
+
+
+.dev-log-area::-webkit-scrollbar-thumb {
+    background: rgba(247, 166, 35, 0.3);
+    border-radius: 4px;
+}
+
+
+.dev-log-entry {
+    color: var(--dev-muted);
+    padding: 1px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    font-size: 0.75rem;
+}
+
+
+.dev-log-entry .dev-log-time {
+    color: var(--dev-primary);
+    opacity: 0.6;
+    margin-right: 12px;
+}
+
+
+.dev-log-entry .dev-log-level {
+    display: inline-block;
+    padding: 0 6px;
+    border-radius: 3px;
+    font-size: 0.6rem;
+    font-weight: 700;
+    margin-right: 8px;
+}
+
+
+.dev-log-entry .dev-log-level.info {
+    color: var(--dev-success);
+    background: rgba(115, 240, 180, 0.1);
+}
+
+
+.dev-log-entry .dev-log-level.warn {
+    color: var(--dev-primary);
+    background: rgba(247, 166, 35, 0.1);
+}
+
+
+.dev-log-entry .dev-log-level.error {
+    color: var(--dev-danger);
+    background: rgba(255, 93, 122, 0.1);
+}
+
+
+.dev-log-entry .dev-log-level.command {
+    color: #6fc3ff;
+    background: rgba(111, 195, 255, 0.1);
+}
+
+
+.dev-log-entry .dev-log-level.state {
+    color: #a78bfa;
+    background: rgba(167, 139, 250, 0.1);
+}
+/* 命令输入行 */
+
+.dev-command-line {
+    display: flex;
+    padding: 8px 16px;
+    background: rgba(0,0,0,0.4);
+    border-top: 1px solid rgba(247, 166, 35, 0.08);
+    flex-shrink: 0;
+    gap: 8px;
+}
+
+
+.dev-command-line .dev-prompt {
+    color: var(--dev-primary);
+    font-weight: 700;
+    font-size: 0.9rem;
+    padding: 6px 0;
+    user-select: none;
+}
+
+
+.dev-command-line input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--dev-text);
+    font-size: 0.9rem;
+    font-family: inherit;
+    outline: none;
+    padding: 6px 0;
+}
+
+
+.dev-command-line input::placeholder {
+    color: var(--dev-muted);
+    opacity: 0.4;
+}
+
+
+.dev-command-line .dev-command-hint {
+    color: var(--dev-muted);
+    font-size: 0.7rem;
+    padding: 6px 0;
+    opacity: 0.5;
+    user-select: none;
+}
+/* ===== 监控面板 ===== */
+
+.dev-monitor {
+    position: fixed;
+    top: 52px;
+    right: 16px;
+    width: 260px;
+    background: var(--dev-bg);
+    border: 1px solid var(--dev-border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    z-index: 99997;
+    display: none;
+    backdrop-filter: blur(12px);
+    font-family: "JetBrains Mono", "Consolas", monospace;
+    font-size: 0.75rem;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+}
+
+
+.dev-monitor.open { display: block; }
+
+
+.dev-monitor-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(247, 166, 35, 0.1);
+}
+
+
+.dev-monitor-header span {
+    color: var(--dev-primary);
+    font-weight: 600;
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+}
+
+
+.dev-monitor-header .dev-monitor-close {
+    background: transparent;
+    border: none;
+    color: var(--dev-muted);
+    cursor: pointer;
+    font-size: 0.9rem;
+    padding: 0 4px;
+}
+
+
+.dev-monitor-header .dev-monitor-close:hover { color: var(--dev-text); }
+
+
+.dev-monitor-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 16px;
+}
+
+
+.dev-monitor-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 2px 0;
+    color: var(--dev-muted);
+}
+
+
+.dev-monitor-item .dev-monitor-label { opacity: 0.6; }
+
+
+.dev-monitor-item .dev-monitor-value {
+    color: var(--dev-text);
+    font-weight: 500;
+}
+
+
+.dev-monitor-item .dev-monitor-value.good { color: var(--dev-success); }
+
+
+.dev-monitor-item .dev-monitor-value.bad { color: var(--dev-danger); }
+
+
+.dev-monitor-item .dev-monitor-value.warn { color: var(--dev-primary); }
+/* ============================================================
+   快速操作工具栏 - 竖排在屏幕左侧
+   ============================================================ */
+
+.dev-toolbar {
+    position: fixed;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    background: var(--dev-bg);
+    border: 1px solid var(--dev-border);
+    border-radius: 12px;
+    padding: 10px 8px;
+    z-index: 99997;
+    backdrop-filter: blur(12px);
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+/* 工具栏显示状态 */
+
+.dev-toolbar.open { display: flex; }
+/* 工具栏滚动条 */
+
+.dev-toolbar::-webkit-scrollbar { width: 3px; }
+
+
+.dev-toolbar::-webkit-scrollbar-thumb {
+    background: rgba(247, 166, 35, 0.3);
+    border-radius: 4px;
+}
+
+
+.dev-toolbar::-webkit-scrollbar-track { background: transparent; }
+/* 工具栏按钮 */
+
+.dev-toolbar button {
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: rgba(247, 166, 35, 0.08);
+    border: 1px solid rgba(247, 166, 35, 0.12);
+    color: var(--dev-text);
+    font-size: 0.7rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+    white-space: nowrap;
+    text-align: center;
+    min-width: 56px;
+}
+
+
+.dev-toolbar button:hover {
+    background: rgba(247, 166, 35, 0.2);
+    border-color: var(--dev-primary);
+    transform: translateX(2px);
+}
+
+
+.dev-toolbar button:active { transform: scale(0.95); }
+/* 危险按钮（红色） */
+
+.dev-toolbar button.danger {
+    color: var(--dev-danger);
+    border-color: rgba(255, 93, 122, 0.2);
+}
+
+
+.dev-toolbar button.danger:hover {
+    background: rgba(255, 93, 122, 0.15);
+    border-color: var(--dev-danger);
+}
+/* 成功按钮（绿色） */
+
+.dev-toolbar button.success {
+    color: var(--dev-success);
+    border-color: rgba(115, 240, 180, 0.2);
+}
+
+
+.dev-toolbar button.success:hover {
+    background: rgba(115, 240, 180, 0.15);
+    border-color: var(--dev-success);
+}
+/* ===== 快照列表 ===== */
+
+.dev-snapshot-list {
+    max-height: 120px;
+    overflow-y: auto;
+    margin-top: 8px;
+    border-top: 1px solid rgba(247, 166, 35, 0.08);
+    padding-top: 8px;
+}
+
+
+.dev-snapshot-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 3px 6px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    color: var(--dev-muted);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+
+.dev-snapshot-item:hover { background: rgba(247, 166, 35, 0.08); }
+
+
+.dev-snapshot-item .snapshot-time {
+    color: var(--dev-primary);
+    opacity: 0.6;
+}
+
+
+.dev-snapshot-item .snapshot-actions button {
+    background: transparent;
+    border: none;
+    color: var(--dev-muted);
+    cursor: pointer;
+    padding: 0 4px;
+    font-size: 0.65rem;
+}
+
+
+.dev-snapshot-item .snapshot-actions button:hover { color: var(--dev-text); }
+
+
+.start-screen {
+    /* 原有样式保留，添加过渡 */
+    transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+
+.start-screen.hidden {
+    opacity: 0;
+    transform: scale(1.05);
+    pointer-events: none; /* 防止点击穿透 */
+}
+/* ===== 顶栏 H1 渐变 ===== */
+
+.topbar h1 {
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+/* ===== 面板增强（透明玻璃 + 更细腻边框） ===== */
+
+.panel {
+    background: var(--bg-panel);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-soft);
+    transition: border-color 0.3s ease;
+}
+
+
+.panel:hover { border-color: rgba(255, 255, 255, 0.08); }
+
+
+.panel h2 {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--border-subtle);
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+}
+/* ===== 角色面板列表 ===== */
+
+.stat-list > div {
+    padding: 5px 6px;
+    border-radius: var(--radius-sm);
+    transition: background 0.2s;
+    font-size: 0.82rem;
+}
+
+
+.stat-list > div:hover { background: rgba(255, 255, 255, 0.03); }
+
+
+.stat-list span {
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+}
+
+
+.stat-list strong {
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.85rem;
+}
+
+
+.stat-list strong.low {
+    color: var(--color-danger);
+    animation: pulseDanger 0.8s ease-in-out infinite;
+}
+/* ===== 层级进度 ===== */
+
+.big-label {
+    color: var(--accent-gold);
+    font-weight: 700;
+}
+/* ===== 事件面板 ===== */
+
+.event-title {
+    color: var(--accent-cyan);
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin: 4px 0 2px;
+}
+
+
+.event-text {
+    color: var(--text-secondary);
+    line-height: 1.6;
+    font-size: 0.9rem;
+}
+
+
+.event-text .sub {
+    display: block;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    margin-top: 2px;
+}
+/* ============================================================
+   右侧列 — 拉伸填满
+   ============================================================ */
+
+.hud-grid .right-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    height: 100%;
+}
+/* ============================================================
+   设置面板：卡片式选择（多档 + 每档含义不同时用它）
+   ------------------------------------------------------------
+   为什么不复用 .seg-option：那是一排扁平的胶囊，只适合「小/标准/大」
+   这种**一眼就知道差别**的档位。而 HUD 密度是四档、每档含义差得远
+   （完整 = 属性面板与遗物栏都常驻；极简 = 只留三条血条），
+   光给四个词玩家选不出来，得把每档"常驻什么"写在选项里面。
+
+   布局也不走「左文字右控件」那一套：四档卡片需要整行宽度才排得开，
+   硬塞进右半边就是文字被压成两行、按钮那条窄带又空得发慌。
+   这里改成**纵向**——标题与说明跨满整行，卡片组在下面独占一行。
+   ============================================================ */
+
+.settings-item-cards {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    /* ⚠️ 必须显式覆盖 .setting-item 的 space-between：
+       那一套是给「左文字 + 右控件」用的，换成纵向排列之后它会继续把
+       标题与卡片组推到两端，中间留出一大块空白（实测 930px 的行里
+       信息块 291px、卡片组 384px，中间空掉 255px）。
+       改成纵向布局时必须把主轴对齐一起改掉 —— 这是它最容易漏的一处。 */
+    justify-content: flex-start;
+}
+/* 纵向排列后两个子块都要占满整行：space-between 时代它们靠 flex 收缩自适应，
+   换成 flex-start 之后如果还按内容宽度走，整行右侧会是一片空地。 */
+
+.settings-item-cards > .setting-info,
+.settings-item-cards > .card-choice {
+    width: 100%;
+}
+
+
+.settings-item-cards .setting-info {
+    gap: 3px;
+}
+/* 跨列：卡片式这一项的信息量本来就比别的项大（标题 + 说明 + 四张卡片），
+   挤在 .settings-list 的三列之一里会变成一条又窄又高的竖条。
+   ⚠️ 只给「独占一行」的项加这个类 —— 加错了会把整列宽度撑变形。 */
+
+.settings-item-wide {
+    grid-column: 1 / -1;
+}
+/* ============================================================
+   存档管理界面
+   ============================================================ */
+
+.save-manager-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 400px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+
+.save-manager-list::-webkit-scrollbar { width: 4px; }
+
+
+.save-manager-list::-webkit-scrollbar-track {
+    background: rgba(255,255,255,0.04);
+    border-radius: 4px;
+}
+
+
+.save-manager-list::-webkit-scrollbar-thumb {
+    background: rgba(115, 240, 180, 0.3);
+    border-radius: 4px;
+}
+
+
+.big-label {
+    flex: 0 0 auto;
+}
+/* ============================================================
+   设置界面
+   ============================================================ */
+/* ------------------------------------------------------------
+   横版排版（v2.8）
+   ------------------------------------------------------------
+   原来是「一列 14 项」的竖长条（max-width 440px）：一屏装不下、必须滚动，
+   而这些全是"扫一眼就调完"的开关 —— 竖排等于逼玩家上下找。
+   改成**按类别分列**：弹窗宽而扁，三列并排，整块内容一屏看完，
+   与 2D 画面的横版布局同构。
+   `minmax(0, 1fr)` 不能省：列宽下限默认是 min-content，
+   而「标签 + 开关」那一行有最小宽度，会把列撑破容器并横向溢出。
+   ------------------------------------------------------------ */
+
+.settings-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px 24px;
+    align-items: start;
+    padding: 4px 0 0;
+}
+
+
+.settings-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+/* 分组标题：小字 + 宽字距 + 一条细线。它承载分类信息，
+   所以不做成"标题上方的引导标签"，而是分栏自己的题头。 */
+
+.settings-group-title {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+    padding-bottom: 7px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    margin-bottom: 2px;
+}
+
+
+.settings-foot {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
+}
+
+
+.settings-foot .action-button {
+    width: auto;
+    min-width: 112px;
+}
+/* ============================================================
+   P4-4b · 面板细节与浏览器表面（2D 风格统一）
+   ------------------------------------------------------------
+   1) 作弊面板里原来靠内联 style 撑的布局，收成类。内联样式不参与主题、
+      也压不过媒体查询，是"改了这处、漏了那处"的根源。
+   2) 浏览器自己画的那几处表面（选中高亮 / 滚动条 / 插入符 / 焦点环）默认
+      不属于任何设计系统。用同一套调色板把它们主题化，是"这片界面被设计过"
+      最便宜、也最容易被整片跳过的一处。
+   ============================================================ */
+
+.cheat-grid-wide { grid-column: span 2; }
+/* ⚠️ 必须显式写上 flex-direction: row —— .cheat-stat-item 是 column（每个输入框
+   一行「标签在上、框在下」），这里复用了同一个 class，不覆盖就会变成"竖着一列"：
+   实测「应用 / 清除所有诅咒」各占一整行、还被挤出面板外。 */
+
+.cheat-inline-row {
+    grid-column: span 2;
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.cheat-check {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    cursor: pointer;
+}
+
+.cheat-check input[type="checkbox"] { width: auto; margin: 0; }
+/* 「应用 / 清除所有诅咒」在同一个 flex 行里：.cheat-apply-btn 本身是 width:100%
+   （给别的区块整行用的），直接放进 flex 行会各占满一行、把第二个按钮挤出面板外
+   （实测：面板宽 560，两个按钮各 426 → 「清除所有诅咒」被裁掉了）。
+   这里只把这一行的按钮改成"平分剩余宽度"。 */
+
+.cheat-inline-row .cheat-apply-btn {
+    width: auto;
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.cheat-apply-btn.danger { background: var(--danger); }
+
+.cheat-apply-btn.danger:hover { background: #ff7590; }
+/* 圆角阶梯：面板 > 卡片 > 控件 */
+
+.panel { border-radius: var(--radius-lg); }
+
+.cheat-section { border-radius: var(--radius-md); }
+
+.cheat-apply-btn,
+.cheat-add-btn,
+.action-button { border-radius: var(--radius-sm); }
+
+.cheat-stat-item input,
+.cheat-stat-item select,
+input[type="number"],
+input[type="text"],
+textarea,
+select { border-radius: var(--radius-sm); }
+
+.cheat-section { box-shadow: var(--shadow-card); }
+/* ============================================================
+   2D 画面与侧边栏共用（第 7 / 8 / 11 条）
+   ============================================================ */
+/* 侧边栏里的「难度」行：复用 .sidebar-cheat-btn 的底色与描边，但内部是
+   「文字 + 下拉」的左右布局（button 装不下 select，所以用 label 承载）。 */
+
+.sidebar-diff-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: default;
+}
+
+.sidebar-diff-row:hover { transform: none; }
+/* 整行不是按钮，别给按下的错觉 */
+
+.sidebar-diff-select {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 86px;
+    padding: 4px 8px;
+    font-size: 0.82rem;
+    background: rgba(8, 12, 24, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: var(--text);
+    border-radius: var(--radius-sm);
+}
+
+.sidebar-diff-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }

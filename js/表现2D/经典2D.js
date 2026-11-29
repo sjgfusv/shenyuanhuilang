@@ -1172,7 +1172,7 @@
   /** 切老版 2.6：先解锁横屏 / 全屏再跳（新页面不该继承一个锁死的方向） */
   function goLegacy() {
     try { exitLandscape(); } catch (e) { /* 忽略 */ }
-    try { global.location.href = '老版2.6/主界面.html'; } catch (e) { /* 忽略 */ }
+    try { global.location.href = '老版3.1.2/index.html'; } catch (e) { /* 忽略 */ }
   }
 
   function bindFallback() {
@@ -1518,7 +1518,7 @@
    * ------------------------------------------------------------
    * 与侧边栏那颗同名按钮**同一套语义**：先存一次盘再跳走，否则这一次切换
    * 会把当前进度丢掉。也特意不用 confirm —— 系统对话框会把页面顶出全屏，
-   * 破坏实时战斗的横屏 / 全屏状态。老版是 老版2.6/ 下一份完整独立的快照，
+   * 破坏实时战斗的横屏 / 全屏状态。老版是 老版3.1.2/ 下一份 3.1.2 冻结快照，
    * 两版存档互相隔离（见 主程序.js 的 migrateFromLegacyNamespace）。
    */
   function switchToLegacy() {
@@ -1529,7 +1529,7 @@
       }
     } catch (e) { /* 存不上也让玩家走，总比卡在原地强 */ }
     try {
-      global.location.href = '老版2.6/主界面.html';
+      global.location.href = '老版3.1.2/index.html';
       return true;
     } catch (e2) { return false; }
   }
@@ -2932,7 +2932,7 @@
      旧代码把请求挂在「开始游戏」上，而那时可能先进选英雄界面 —— 并且 exitLandscape() 从无调用者。
      自愈（第 9 条）：状态变成"该横屏"时先试一次（微任务内发起），被拒就记 fsRetryPending，
      交给**下一次任意手势的捕获阶段**重发；fullscreenchange / visibilitychange 各自再补一次。
-     老版（老版2.6/）走的是它自己那份 试炼程序.js，本节改动与它无关。
+     老版（老版3.1.2/）走它自己那份冻结代码，本节改动与它无关。
      ============================================================ */
   function isTouchDevice() {
     try { return ('ontouchstart' in global) || (navigator.maxTouchPoints > 0); } catch (e) { return false; }

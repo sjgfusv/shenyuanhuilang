@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
@@ -20,8 +20,22 @@
     <meta name="format-detection" content="telephone=no" />
     <link rel="manifest" href="manifest.webmanifest" />
     <title>深渊回廊</title>
-    <link rel="stylesheet" href="主样式.css?v=202609213" />
-    <script src="AbyssAudio.js?v=202609213"></script>
+    <!-- ============================================================
+         ★ 样式装载清单（唯一来源 · 3.1.2）
+         ------------------------------------------------------------
+         L0 → L6 顺序即层叠顺序，**不用 @import**（多一轮请求、且顺序更难查）。
+         七层各自的允许依赖写在每个文件头部；想改样式请先找对层，不要在别处加覆盖。
+         ============================================================ -->
+    <link rel="stylesheet" href="css/变量.css?v=20261129-312" />   <!-- L0 -->
+    <link rel="stylesheet" href="css/基础.css?v=20261129-312" />   <!-- L1 -->
+    <link rel="stylesheet" href="css/组件.css?v=20261129-312" />   <!-- L2 -->
+    <link rel="stylesheet" href="css/页面.css?v=20261129-312" />   <!-- L3 -->
+    <link rel="stylesheet" href="css/覆盖层.css?v=20261129-312" />   <!-- L4 -->
+    <link rel="stylesheet" href="css/响应式.css?v=20261129-312" />   <!-- L5 -->
+    <link rel="stylesheet" href="css/动效.css?v=20261129-312" />   <!-- L6 -->
+    <!-- defer：音频引擎是 43 KB，不阻塞首屏渲染；defer 脚本按文档顺序执行，
+         它在 <head> 里最靠前，所以仍会先于 js/ 下的全部模块跑完 —— 时序与原来一致。 -->
+    <script src="js/资源/音频.js?v=20261129-312" defer></script>
   </head>
   <body>
     <!-- ===== 全局特效层 ===== -->
@@ -43,7 +57,7 @@
         </div>
         <div class="start-subtitle">— 咕咕嘎嘎 —</div>
         <button id="startGameBtn" class="start-button">开始游戏</button>
-        <div class="start-version">v2.6 by heshen（老版）</div>            <!--老版已冻结：除小问题修复外不再更新-->
+        <div class="start-version">v3.1.2 by heshen</div>                     <!--更新记得版本号！！！-->
       </div>
       <canvas id="startFxCanvas" class="start-fx-canvas" aria-hidden="true"></canvas>
       <div class="start-cursor-glow" id="startCursorGlow" aria-hidden="true"></div>
@@ -59,8 +73,24 @@
         <button id="sidebarConditionButton" class="sidebar-cheat-btn" style="background: rgba(115, 240, 180, 0.12); color: var(--accent); border-color: rgba(115, 240, 180, 0.15);">通关条件</button>
                 <button id="settingsButton" class="sidebar-cheat-btn" style="background: rgba(95, 208, 224, 0.12); color: var(--accent-cyan); border-color: rgba(95, 208, 224, 0.15);">设置</button>
         <button id="tutorialButton" class="sidebar-cheat-btn" style="background: rgba(255, 179, 71, 0.12); color: var(--accent-2); border-color: rgba(255, 179, 71, 0.15);">教程</button>
-        <!-- 版本切换：回到上级目录的新版（2.7）。两版存档互相独立，来回切不会破坏进度 -->
-        <button id="versionSwitchButton" class="sidebar-cheat-btn" title="切回新版（2.7）；两版进度各自独立、互不影响" style="background: rgba(115, 240, 180, 0.12); color: var(--accent); border-color: rgba(115, 240, 180, 0.2);">切换新版（2.7）</button>
+        <!-- 图鉴 / 存档管理 / 难度：原来只在顶栏有入口，而顶栏被 2D 画布整个盖住 ——
+             2.7 合并后玩家的实际主画面就是 2D，于是这三项等于够不着（第 8 / 11 条）。
+             放进侧边栏即"两个界面共用同一套入口"：2D 画面经 HUD「更多」按钮打开这个侧边栏，
+             文字界面则用原来那条路径，两边看到的是同一批按钮、同一套样式。 -->
+        <button id="sidebarEncyclopediaButton" class="sidebar-cheat-btn" style="background: rgba(95, 208, 224, 0.12); color: var(--accent-cyan); border-color: rgba(95, 208, 224, 0.15);">图鉴</button>
+        <button id="sidebarSaveButton" class="sidebar-cheat-btn" style="background: rgba(255, 207, 107, 0.12); color: var(--accent-2); border-color: rgba(255, 207, 107, 0.2);">存档管理</button>
+        <label class="sidebar-cheat-btn sidebar-diff-row" for="sidebarDifficultySelect">
+          <span>难度</span>
+          <select id="sidebarDifficultySelect" class="sidebar-diff-select">
+            <option value="easy">简单</option>
+            <option value="normal" selected>普通</option>
+            <option value="hard">困难</option>
+            <option value="hell">地狱</option>
+            <option value="custom">自定义</option>
+          </select>
+        </label>
+        <!-- 版本切换：跳回主版本（正在开发的 3D 版）。两版存档互相独立（本快照用 abyss312_ 前缀） -->
+        <button id="versionSwitchButton" class="sidebar-cheat-btn" title="切回主版本；两版进度各自独立、互不影响" style="background: rgba(154, 142, 240, 0.12); color: var(--accent-purple); border-color: rgba(154, 142, 240, 0.2);">切回主版本</button>
         <div class="sidebar-placeholder">
           <span>📦</span>
           <p>更多功能开发中...</p>
@@ -77,7 +107,7 @@
     <div class="app-shell">
       <header class="topbar">
         <div>
-          <p class="eyebrow">by heshen v2.6（老版）</p>                     <!--老版已冻结：除小问题修复外不再更新-->
+          <p class="eyebrow">by heshen v3.1.2</p>                             <!--更新记得版本号！！！-->
           <h1>深渊回廊</h1>
         </div>
         <div class="topbar-controls">
@@ -91,7 +121,6 @@
           </select>
           <button id="encyclopediaButton" class="ghost-button">图鉴</button>
           <!-- 教程按钮已移至侧边栏，此处不再重复放置 -->
-          <button id="trialButton" class="ghost-button" style="border-color: var(--danger);">进入试炼</button>
           <!-- <button id="conditionButton" class="ghost-button">通关条件</button> -->
           <button id="modeToggle" class="ghost-button" style="border-color: var(--accent);">正常模式</button>
           <button id="saveButton" class="ghost-button">存档管理</button>
@@ -103,7 +132,7 @@
           <!-- 折叠头部 -->
           <div class="custom-difficulty-header" id="customDifficultyHeader">
               <span>自定义难度设置</span>
-              <button class="collapse-toggle" id="customDifficultyToggle">收起</button>
+              <button class="collapse-toggle" id="customDifficultyToggle">关闭</button>
           </div>
           <!-- 折叠主体 -->
           <div class="custom-difficulty-body" id="customDifficultyBody">
@@ -565,6 +594,9 @@
           </div>
           <button id="cheatPasswordConfirm" class="cheat-password-confirm" style="width:100%; background: linear-gradient(135deg, #2f6f53, #58b57c); box-shadow: 0 4px 20px rgba(47, 111, 83, 0.3);">确认</button>
           <p id="cheatPasswordError" class="cheat-password-error">❌ 密码错误，请重试</p>
+          <!-- P2-4：说清楚这道门的性质 —— 单机作弊不影响他人，密码只是"防手滑"，
+               明写在源码里，不构成任何安全门槛（不推荐改成真加密）。 -->
+          <p class="cheat-password-note">仅防误触：密码写在前端源码里，不是安全门槛。</p>
         </div>
         
         <!-- 作弊功能层（默认隐藏） -->
@@ -653,63 +685,30 @@
             <button id="cheatAddBonus" class="cheat-add-btn bonus">+ 添加增益</button>
           </div>
 
-          <!-- 试炼修改 -->
+          <!-- 实时战斗（P4：替代原「试炼修改 / 永久解锁修改」两块） -->
           <div class="cheat-section">
-            <h4 class="cheat-section-title">试炼修改</h4>
+            <h4 class="cheat-section-title">实时战斗</h4>
             <div class="cheat-stats-grid">
-              <div class="cheat-stat-item">
-                <label>试炼点数</label>
-                <input id="cheatTrialPoints" type="number" min="0">
+              <div class="cheat-stat-item"><label>生命</label><input id="cheatRtHp" type="number" min="0"></div>
+              <div class="cheat-stat-item"><label>生命上限</label><input id="cheatRtMaxHp" type="number" min="1"></div>
+              <div class="cheat-stat-item"><label>护盾</label><input id="cheatRtShield" type="number" min="0"></div>
+              <div class="cheat-stat-item"><label>攻击</label><input id="cheatRtAttack" type="number" min="1"></div>
+              <div class="cheat-stat-item cheat-grid-wide">
+                <label>添加遗物（英文 id 或中文名，多个用逗号分隔）</label>
+                <input id="cheatRtRelicInput" type="text" placeholder="例如：immortalTotem,猎杀标记">
               </div>
-              <div class="cheat-stat-item">
-                <label>回合数</label>
-                <input id="cheatTrialRounds" type="number" min="0">
+              <div class="cheat-stat-item cheat-grid-wide">
+                <label>添加诅咒（多个用逗号分隔）</label>
+                <input id="cheatRtCurseInput" type="text" placeholder="例如：脆弱,生命流失">
               </div>
-              <div class="cheat-stat-item">
-                <label>狂怒值</label>
-                <input id="cheatTrialFury" type="number" min="0" max="10">
-              </div>
-              <div class="cheat-stat-item" style="grid-column: span 2;">
-                <label>添加诅咒（输入名称，多个用逗号分隔）</label>
-                <input id="cheatTrialCurseInput" type="text" placeholder="例如：脆弱,生命流失">
-              </div>
-              <div class="cheat-stat-item" style="grid-column: span 2; display:flex; gap:8px;">
-                <button id="cheatApplyTrial" class="cheat-apply-btn">应用试炼修改</button>
-                <button id="cheatClearCurses" class="cheat-apply-btn" style="background:var(--danger);">清除所有诅咒</button>
-              </div>
-            </div>
-          </div>
-          <!-- 永久解锁修改 -->
-          <div class="cheat-section">
-            <h4 class="cheat-section-title">永久解锁修改</h4>
-            <div class="cheat-stats-grid">
-              <div class="cheat-stat-item">
-                <label>永久攻击 +</label>
-                <input id="cheatPermAttack" type="number" min="0" value="0">
-              </div>
-              <div class="cheat-stat-item">
-                <label>永久生命 +</label>
-                <input id="cheatPermHp" type="number" min="0" value="0">
-              </div>
-              <div class="cheat-stat-item">
-                <label>永久荆棘 +</label>
-                <input id="cheatPermThorn" type="number" min="0" value="0">
-              </div>
-              <div class="cheat-stat-item">
-                <label>永久吸血 +</label>
-                <input id="cheatPermVampire" type="number" min="0" value="0">
-              </div>
-              <div class="cheat-stat-item">
-                <label>永久暴击伤害 +%</label>
-                <input id="cheatPermCritDamage" type="number" min="0" value="0">
-              </div>
-              <div class="cheat-stat-item" style="grid-column: span 2;">
-                <label>解锁试炼遗物（逗号分隔ID）</label>
-                <input id="cheatPermRelics" type="text" placeholder="trial_blade,abyss_heart,trial_shield,...">
-              </div>
-              <div class="cheat-stat-item" style="grid-column: span 2; display:flex; gap:8px;">
-                <button id="cheatApplyPerm" class="cheat-apply-btn">应用永久修改</button>
-                <button id="cheatResetPerm" class="cheat-apply-btn" style="background:var(--danger);">重置所有永久数据</button>
+              <div class="cheat-stat-item"><label>跳层</label><input id="cheatRtFloor" type="number" min="1" max="999"></div>
+              <div class="cheat-stat-item"><label>跳房（序号从 0 起）</label><input id="cheatRtRoom" type="number" min="0"></div>
+              <div class="cheat-stat-item cheat-inline-row">
+                <label class="cheat-check">
+                  <input id="cheatRtGod" type="checkbox"> 无敌
+                </label>
+                <button id="cheatRtApply" class="cheat-apply-btn">应用</button>
+                <button id="cheatRtClearCurses" class="cheat-apply-btn danger">清除所有诅咒</button>
               </div>
             </div>
           </div>
@@ -721,15 +720,20 @@
     <!-- ===== 设置界面 ===== -->
     <div id="settingsModal" class="modal hidden">
       <div class="modal-backdrop" data-action="close-settings"></div>
-      <div class="modal-content" style="max-width: 440px;">
+      <!-- 宽度交给 CSS（横版：按类别分列铺开，宽而扁）。
+           这里刻意不再写内联 max-width —— 内联值会盖掉媒体查询，
+           窄屏上降级成单列时反而被钉死在桌面宽度。 -->
+      <div class="modal-content settings-modal-content">
         <div class="modal-header">
           <h3>设置</h3>
           <button class="modal-close" data-action="close-settings">×</button>
         </div>
         <div id="settingsList" class="settings-list">
-          <!-- 由 JS 渲染 -->
+          <!-- 由 JS 渲染（按类别分成若干列） -->
         </div>
-        <button class="action-button secondary" data-action="close-settings" style="width:100%; margin-top:12px;">关闭</button>
+        <div class="settings-foot">
+          <button class="action-button secondary" data-action="close-settings">关闭</button>
+        </div>
       </div>
     </div>
     <!-- ===== 属性详情弹窗 ===== -->
@@ -746,213 +750,55 @@
         <button class="action-button secondary" onclick="closeAttributeDetail()" style="margin-top: 16px; width: 100%;">关闭</button>
       </div>
     </div>
-    <!-- 试炼模式 2D 渲染层（阶段1：Phaser 3 基础框架 · 阶段3：房间地图） -->
-    <script src="../vendor/phaser.min.js?v=20250907p"></script>
-    <script src="角色形象.js?v=20250910r2"></script>
-    <script src="试炼2D.js?v=202609222L"></script>
-    <script src="主程序.js?v=202609215L"></script>
-    <script src="试炼程序.js?v=202609213"></script>
-    <!-- 试炼界面 -->
-    <div id="trialScreen" class="trial-screen hidden">
-    <!-- 深渊脉动背景 -->
-    <div class="abyss-bg">
-        <div class="base"></div>
-        <div class="pulse1"></div>
-        <div class="pulse2"></div>
-        <div class="pulse3"></div>
-        <div class="energy-lines"></div>
-        <div class="stars"></div>
-    </div>
-    <!-- 顶部栏 -->
-    <div class="trial-topbar">
-      <div class="trial-topbar-left">
-        <span class="trial-title">深渊试炼</span>
-      </div>
-      <div class="trial-topbar-right">
-        <button class="trial-ghost-btn" data-action="encyclopedia">图鉴</button>
-        <button class="trial-ghost-btn" data-action="tutorial">教程</button>
-        <!--<button class="trial-ghost-btn" data-action="conditions">通关条件</button>-->
-        <button class="trial-ghost-btn" data-action="mode-toggle">正常模式</button>
-        <button class="trial-ghost-btn" data-action="toggle-2d">2D 画面</button>
-        <button class="trial-ghost-btn" data-action="save">存档管理</button>
-        <button class="trial-ghost-btn" data-action="restart">重新开始</button>
-        <span id="trialRoundsDisplay" class="trial-rounds">回合 0 / 30</span>
-        <button id="trialExitButton" class="trial-exit-btn" data-action="trial-exit">退出试炼</button>
-      </div>
-    </div>
+    <!-- ===== 2D 引擎四件套已改为「按需加载」（见 </body> 前的加载器）=====
+         原来这里顺序加载 phaser / 角色形象 / 战斗2D / 经典2D，共 1467 KB，
+         而「开始界面 + 选英雄 + 选增益」这三步全由 js/宿主/ 下的模块自己渲染（它们里面
+         Phaser 出现 0 次），根本用不到这四件套。
+         改到按需加载后，首屏只剩下面这一个脚本，体积从 2587 KB 降到 417 KB。
 
-    <!-- 试炼状态条（狂怒 + 诅咒） -->
-    <div class="trial-status-bar">
-      <div class="trial-fury-section">
-        <span class="trial-fury-label">狂怒</span>
-        <div class="trial-fury-bar">
-          <div id="trialFuryFill" class="trial-fury-fill" style="width:0%"></div>
-        </div>
-        <span id="trialFuryText" class="trial-fury-text">0 / 10</span>
-        <button id="trialFuryBurstBtn" class="trial-fury-btn">爆发</button>
-      </div>
-      <div class="trial-curse-section">
-        <span class="trial-curse-label">诅咒</span>
-        <div id="trialCurseList" class="trial-curse-list"></div>
-      </div>
-      <div class="trial-environment" id="trialEnvironment"></div>
-    </div>
+         defer：不阻塞 HTML 解析，星空开始界面立刻出现。
+         启动逻辑挂在 DOMContentLoaded（js/启动/启动.js），
+         而 defer 脚本在 DOMContentLoaded 之前执行完，时序天然兼容。 -->
+    <!-- ============================================================
+         ★ 装载清单（唯一来源 · 3.1.2）
+         ------------------------------------------------------------
+         顺序即依赖：下面的顺序按"被依赖的在前"排。真正把外部符号填进模块的是
+         js/启动/装载.js 的一次性接线，所以即使顺序变了也不会 undefined ——
+         但顺序仍然要按依赖写，因为它是人读的唯一线索，也是新文件该插在哪里的答案。
 
-    <!-- ===== 2D 战斗舞台（阶段1：Phaser 3 渲染层） ===== -->
-    <div id="trial2DStage" class="trial2d-stage hidden">
-      <div class="trial2d-stage-head">
-        <span class="trial2d-tag">2D 试炼画面</span>
-        <span class="trial2d-hint" id="trial2DHint">A/D 移动 · 按住 空格/W 蓄力跳 · J 攻击（游侠/法师/贤者为远程）· S/↓ 防御 · R 狂怒 · K 闪避 · E 英雄技能 · L 药水</span>
-      </div>
-      <div class="trial2d-canvas-host" id="trial2DCanvasHost"></div>
-      <!-- 启动中提示：自动重试期间显示（静默重试最长约 5 秒），避免玩家对着黑屏以为卡死 -->
-      <div class="trial2d-boot hidden" id="trial2DBootHint">
-        <div class="trial2d-boot-spinner"></div>
-        <div class="trial2d-boot-title">正在启动 2D 实时战斗…</div>
-        <div class="trial2d-boot-sub">正在尝试显卡加速，若首次失败会自动换一种方式再试</div>
-      </div>
-      <div class="trial2d-fallback hidden" id="trial2DFallback">
-        <div class="trial2d-fallback-icon">🎮</div>
-        <div class="trial2d-fallback-title">本机无法启动 2D 实时战斗</div>
-        <div class="trial2d-fallback-why" id="trial2DFallbackWhy"></div>
-        <div class="trial2d-fallback-note">已自动回退到文字模式，试炼内容与产出不受影响。</div>
-        <button type="button" class="trial2d-fallback-retry" id="trial2DFallbackRetry">重试 2D 模式</button>
-        <div class="trial2d-fallback-tip">若反复失败：请在浏览器中开启「硬件加速」，或关闭省电模式后再试。<br />iPhone / iPad 上还可以试试「分享 → 添加到主屏幕」，再从主屏幕图标启动。</div>
-      </div>
-    </div>
+         启动层四件套也是这里排的序：
+           命名空间 → 全部域模块 → 垫片 / 自检（只定义不执行）→ 装载（最后执行）
 
-    <!-- 主战斗区域 -->
-    <div class="trial-battle-area">
-      <!-- 左侧：玩家面板 -->
-      <div class="trial-player-panel">
-        <div class="trial-panel-header">
-          <span class="trial-hero-name" id="trialHeroName">英雄</span>
-          <span class="trial-hero-skill" id="trialHeroSkill">技能：无</span>
-        </div>
-        <div class="trial-stats-grid">
-          <div class="trial-stat-item">
-            <span>生命</span>
-            <strong id="trialPlayerHp">0 / 0</strong>
-          </div>
-          <div class="trial-stat-item">
-            <span>攻击</span>
-            <strong id="trialPlayerAttack">0</strong>
-          </div>
-          <div class="trial-stat-item">
-            <span>护盾</span>
-            <strong id="trialPlayerShield">0</strong>
-          </div>
-          <div class="trial-stat-item">
-            <span>治疗药水</span>
-            <strong id="trialPlayerPotions">0</strong>
-          </div>
-          <div class="trial-stat-item">
-            <span>暴击率</span>
-            <strong id="trialPlayerLucky">0%</strong>
-          </div>
-          <div class="trial-stat-item">
-            <span>暴击伤害</span>
-            <strong id="trialPlayerCritDamage">150%</strong>
-          </div>
-          <div class="trial-stat-item">
-            <span>荆棘</span>
-            <strong id="trialPlayerThorn">0</strong>
-          </div>
-          <div class="trial-stat-item">
-            <span>吸血</span>
-            <strong id="trialPlayerVampire">0</strong>
-          </div>
-          <div class="trial-stat-item">
-            <span>闪避</span>
-            <strong id="trialPlayerDodge">0%</strong>
-          </div>
-          <div class="trial-stat-item">
-            <span>连击</span>
-            <strong id="trialPlayerCombo">0%</strong>
-          </div>
-          <div class="trial-stat-item">
-            <span>斩杀</span>
-            <strong id="trialPlayerExecute">0%</strong>
-          </div>
-          <div class="trial-stat-item">
-            <span>试炼点数</span>
-            <strong id="trialPlayerPoints">0</strong>
-          </div>
-        </div>
-        <!-- 遗物和增益 -->
-        <div class="trial-bonuses-section">
-          <span class="trial-section-label">增益</span>
-          <div id="trialBonusList" class="trial-bonus-list"></div>
-        </div>
-        <div class="trial-relics-section">
-          <span class="trial-section-label">遗物</span>
-          <div id="trialRelicList" class="trial-relic-list"></div>
-        </div>
-        <!-- 英雄形象（试炼战斗动画用，位于遗物下方） -->
-        <div class="trial-sprite trial-player-sprite" id="trialPlayerSprite">
-          <span class="trial-sprite-emoji" id="trialPlayerEmoji">🧙</span>
-        </div>
-      </div>
-
-      <!-- 右侧：敌人面板 + 日志 -->
-      <div class="trial-enemy-panel">
-        <!-- 敌人信息 -->
-        <div class="trial-enemy-header">
-          <span class="trial-enemy-name" id="trialEnemyName">—</span>
-          <span class="trial-enemy-hp" id="trialEnemyHp">HP: 0 / 0</span>
-        </div>
-        <div class="trial-enemy-stats" id="trialEnemyStats">等待战斗...</div>
-
-        <!-- 战斗日志（试炼专用，精简） -->
-        <div class="trial-log-section">
-          <span class="trial-section-label">战斗记录</span>
-          <ul id="trialLogList" class="trial-log-list"></ul>
-        </div>
-
-        <!-- 敌人形象（试炼战斗动画用，位于战斗日志下方，与英雄形象对齐） -->
-        <div class="trial-sprite" id="trialEnemySprite">
-          <span class="trial-sprite-emoji" id="trialEnemyEmoji">👹</span>
-        </div>
-
-        <!-- 操作按钮 -->
-        <div class="trial-action-area" id="trialActionArea">
-          <button class="trial-action-btn primary" data-action="attack">攻击</button>
-          <button class="trial-action-btn secondary" data-action="defend">防御</button>
-          <button class="trial-action-btn heal" data-action="potion">治疗药水</button>
-          <button class="trial-action-btn skill" data-action="hero-skill" id="trialSkillBtn" style="display:none;">主动技能</button>
-          <!-- 文字视图专用：回到 2D 实时战斗画面 -->
-          <button class="trial-action-btn primary" data-action="back-to-2d" id="trialBackTo2DBtn" style="display:none;">▶ 返回 2D 画面</button>
-        </div>
-      </div>
-    </div>
-  </div>
+         ⚠️ 3.2 加 3D 时，在「引导」之后、「绑定」之前插 js/表现3D/ 的脚本；
+            js/表现3D/ 现在刻意是空的（见该目录 README）。
+         ============================================================ -->
+    <script src="js/启动/命名空间.js?v=20261129-312" defer></script>
+    <!-- 规则层：不依赖任何宿主 / 表现层 -->
+    <script src="js/内核/内核.js?v=20261129-312" defer></script>
+    <!-- 域模块：依次依赖内核；新增"谁绑谁"一律放 js/启动/绑定.js -->
+    <script src="js/宿主/设置.js?v=20261129-312" defer></script>
+    <script src="js/宿主/事件池.js?v=20261129-312" defer></script>
+    <script src="js/宿主/图鉴.js?v=20261129-312" defer></script>
+    <script src="js/宿主/文字界面.js?v=20261129-312" defer></script>
+    <script src="js/宿主/更新日志.js?v=20261129-312" defer></script>
+    <script src="js/宿主/存档.js?v=20261129-312" defer></script>
+    <script src="js/宿主/作弊.js?v=20261129-312" defer></script>
+    <script src="js/宿主/开发者.js?v=20261129-312" defer></script>
+    <script src="js/宿主/引导.js?v=20261129-312" defer></script>
+    <script src="js/宿主/开始界面.js?v=20261129-312" defer></script>
+    <!-- js/表现3D/：3.2 起在此装载 3D 表现层；3.1.2 刻意保持为空 -->
+    <!-- 绑定与启动：绑定只做"谁绑谁"，启动负责首屏与音频预载 -->
+    <script src="js/启动/绑定.js?v=20261129-312" defer></script>
+    <script src="js/启动/启动.js?v=20261129-312" defer></script>
+    <!-- 启动层收口：垫片与自检只定义不执行，装载.js 最后统一跑 -->
+    <script src="js/启动/垫片.js?v=20261129-312" defer></script>
+    <script src="js/启动/自检.js?v=20261129-312" defer></script>
+    <script src="js/启动/装载.js?v=20261129-312" defer></script>
+    <!-- 试炼文字界面已随试炼关停整体移除（P5 · 规划 §7）。
+         2D 画布层不在这里 —— 它已经搬到 </body> 之前，现在它就是主画面。 -->
 
   <!-- ===== 试炼商店模态框 ===== -->
-  <div id="trialShopModal" class="modal hidden">
-    <div class="modal-backdrop" data-action="close-trial-shop"></div>
-    <div class="modal-content">
-      <div class="modal-header">
-        <h3>试炼商店</h3>
-        <button class="modal-close" data-action="close-trial-shop">×</button>
-      </div>
-      <div id="trialShopContent">
-        <p style="color:var(--muted);">试炼点数：<strong id="trialPointsDisplay">0</strong></p>
-        <div id="trialShopItems" class="conditions-list"></div>
-      </div>
-      <button class="action-button secondary" data-action="close-trial-shop">关闭</button>
-    </div>
-  </div>
   <!-- ===== 深渊回响：试炼产出结算横幅 ===== -->
-  <div id="trialRewardBanner" class="trial-reward-banner hidden">
-    <div class="trial-reward-card">
-      <div class="trial-reward-glow"></div>
-      <div class="trial-reward-title" id="trialRewardTitle">深渊回响</div>
-      <div class="trial-reward-sub" id="trialRewardSub"></div>
-      <div class="trial-reward-rows" id="trialRewardRows"></div>
-      <div class="trial-reward-foot" id="trialRewardFoot"></div>
-      <button class="action-button" id="trialRewardClose">回到冒险</button>
-    </div>
-  </div>
   <!-- ===== 移动端横屏提示 =====
        浏览器没有强制旋转屏幕的能力：只有「全屏 + Screen Orientation API」这一条路，
        而且 iOS Safari 完全不支持、手机开了方向锁定也会失败。
@@ -1009,5 +855,225 @@
       <button type="button" id="trial2dIoClose" class="t2d-lb-btn">关闭</button>
     </div>
   </div>
-  </body>
+
+  <!-- ===== 屏幕调试读数（只在 URL 带 ?dbg=1 时出现，正常游戏完全不加载）=====
+       用途：手机上"相机到底怎么动的"没法猜，把这个打开就能读到真实数字。
+       显示：视口/画布尺寸、DPR、安全线、跟随偏移、scrollX/Y、主角世界与屏幕坐标、
+             平台高度列表、是否识别为触摸设备。 -->
+  <script>
+  (function () {
+    if (!/[?&]dbg=1/.test(location.search)) return;
+    var el = document.createElement('div');
+    el.style.cssText = 'position:fixed;left:4px;top:4px;z-index:2147483647;background:rgba(0,0,0,.74);' +
+      'color:#9fe8c0;font:11px/1.5 Consolas,monospace;padding:6px 9px;border-radius:6px;' +
+      'pointer-events:none;white-space:pre;max-width:96vw';
+    document.body.appendChild(el);
+    setInterval(function () {
+      var a = window.试炼2D || window.Trial2D;
+      var g = a && a.getGame ? a.getGame() : null;
+      var s = g && g.scene ? (g.scene.getScenes(true)[0] || (g.scene.scenes && g.scene.scenes[0])) : null;
+      var L = ['视口CSS ' + innerWidth + '×' + innerHeight + '  DPR ' + devicePixelRatio +
+               '  屏幕 ' + screen.width + '×' + screen.height];
+      if (s && s.ready) {
+        var cam = s.cameras.main, hh = (s.hero.displayHeight || 64) * 0.82;
+        var hy = s.hero.y - cam.scrollY;
+        // ⚠️ 两个口径都要显示，否则看不出"到底有没有真的按 DPR 渲染"：
+        //    逻辑 = s.scale.width（项目布局用的口径，也是画布的 CSS 显示尺寸）
+        //    渲染 = renderer.width（渲染管线的物理缓冲尺寸），比值就是像素密度
+        var rw = g.renderer.width, rh = g.renderer.height;
+        var cssW = s.scale.canvas.clientWidth || s.scale.width;
+        L.push('逻辑 ' + s.scale.width + '×' + s.scale.height +
+               '  渲染 ' + rw + '×' + rh +
+               '  密度 ' + (cssW > 0 ? (rw / cssW).toFixed(2) : '?') + '×');
+        // 视口对比：底部控件被切时，看这三个高度就知道是谁的问题
+        //   CSS可视区 = visualViewport（真实可视）/ innerHeight（含地址栏）
+        //   画布高 = 画布 CSS 高度；它大于可视区时底部就会被切掉
+        var vvh = (window.visualViewport && Math.round(window.visualViewport.height)) || -1;
+        var cssH = s.scale.canvas.clientHeight || 0;
+        L.push('可视区 vvH ' + vvh + '  innerH ' + innerHeight + '  画布CSS ' + cssW + '×' + cssH +
+               (cssH > vvh && vvh > 0 ? '  ⚠底部被切' : '  OK'));
+        L.push('触摸 ' + (s.isTouch ? 'Y' : 'N') + '  帧 ' + Math.round(g.loop.frame));
+        L.push('安全线 ' + s.hudSafeTop() + '  HUD下沿 ' + Math.round(s._hudRowBottom || 0) +
+               '  跟随偏移 ' + s._camFollowOffsetY);
+        L.push('scrollY ' + Math.round(cam.scrollY) + '  scrollX ' + Math.round(cam.scrollX));
+        L.push('主角 世界y ' + Math.round(s.hero.y) + '  屏幕y ' + Math.round(hy) +
+               '  可视头顶 ' + Math.round(hy - hh));
+        L.push('平台y ' + (s.platformPerches || []).map(function (p) { return Math.round(p.y); }).join(',') +
+               '  地面y ' + Math.round(s.groundY));
+      } else {
+        L.push('2D 未启动');
+      }
+      el.textContent = L.join('\n');
+    }, 250);
+  })();
+  </script>
+    <!-- 2D 画布层（P5：从 #trialScreen 里搬出来 —— 试炼关停后它就是主画面，
+       不再是"试炼界面的一部分"；也只有搬出来之后 #trialScreen 才能删） -->
+<div id="trial2DStage" class="trial2d-stage hidden">
+      <div class="trial2d-stage-head">
+        <span class="trial2d-tag">深渊回廊 BY HESHEN</span>
+        <span class="trial2d-hint" id="trial2DHint">A/D 移动 · 按住 W/↑ 蓄力跳 · J 攻击（游侠/法师/贤者为远程）· 空格 穿层/穿台 · S/↓ 防御 · R 狂怒 · K 闪避 · E 英雄技能 · L 药水</span>
+      </div>
+      <div class="trial2d-canvas-host" id="trial2DCanvasHost"></div>
+      <!-- 启动中提示：自动重试期间显示（静默重试最长约 5 秒），避免玩家对着黑屏以为卡死 -->
+      <div class="trial2d-boot hidden" id="trial2DBootHint">
+        <div class="trial2d-boot-spinner"></div>
+        <div class="trial2d-boot-title">正在启动 2D 实时战斗…</div>
+        <div class="trial2d-boot-sub">正在尝试显卡加速，若首次失败会自动换一种方式再试</div>
+      </div>
+    </div>
+
+  <!-- ===== 2D 降级提示（本机四种渲染方式都起不来时显示）=====
+       它**必须放在 #trial2DStage 之外**：降级的第一步就是把画布舞台整个收起来
+       （`经典2D.js` 的 showStage(false)），留在舞台里的面板会跟着一起消失 ——
+       表现就是"提示一闪而过 / 根本看不见"。
+       三条出路：
+         · 重试 2D 模式 —— 换个渲染路径再试一次
+         · 切回主版本 —— 主版本含最新内容；本快照是 3.1.2 冻结版
+         · 继续文字模式 —— 新版内核的回合制界面是完整的，可以照常玩下去
+       ⚠️ 刻意**不做自动跳转**：两版存档命名空间不同（主版本 abyss27_ / 本快照 abyss312_），
+          自动跳过去只会让玩家看到另一份进度，还可能以为自己的进度丢了。 -->
+  <div id="trial2DFallback" class="trial2d-fallback trial2d-fallback-standalone hidden">
+    <div class="trial2d-fallback-icon">🎮</div>
+    <div class="trial2d-fallback-title">本机无法启动 2D 实时战斗</div>
+    <div class="trial2d-fallback-why" id="trial2DFallbackWhy"></div>
+    <div class="trial2d-fallback-note">已退回文字模式 —— 进度、玩法与产出都不受影响，可以在这里照常玩下去。</div>
+    <div class="trial2d-fallback-actions">
+      <button type="button" class="trial2d-fallback-retry" id="trial2DFallbackRetry">重试 2D 模式</button>
+      <button type="button" class="trial2d-fallback-retry trial2d-fallback-legacy" id="trial2DFallbackLegacy">切回主版本</button>
+      <button type="button" class="trial2d-fallback-retry trial2d-fallback-ghost" id="trial2DFallbackDismiss">继续文字模式</button>
+    </div>
+    <div class="trial2d-fallback-tip">若反复失败：请在浏览器中开启「硬件加速」，或关闭省电模式后再试。<br />iPhone / iPad 上还可以试试「分享 → 添加到主屏幕」，再从主屏幕图标启动。</div>
+  </div>
+
+  <!-- ===== 2D 引擎按需加载时的等待提示（阶段3优化新增）=====
+       刻意**不复用** #trial2DBootHint：那个元素在 #trial2DStage 内部，而 stage 带
+       .hidden —— 在 经典2D.js 还没加载时它根本显示不出来，提示会看不见。
+       这里复用 .trial2d-boot 的现成样式，只把定位从 absolute 改成 fixed。
+       游戏原有的元素一个都没有改动。 -->
+  <div class="trial2d-boot hidden" id="lazy2DBootHint" style="position:fixed; z-index:9999;">
+    <div class="trial2d-boot-spinner"></div>
+    <div class="trial2d-boot-title">正在启动 2D 实时战斗…</div>
+    <div class="trial2d-boot-sub">首次进入需要下载 2D 战斗引擎（约 1.5 MB），下完就会缓存，之后再进不用等。</div>
+  </div>
+
+  <!-- ============================================================
+       2D 引擎按需加载器（阶段3优化）
+       ------------------------------------------------------------
+       首屏只加载「文字界面」所需的 js/ 各模块 + css/ 七层样式 + js/资源/音频.js
+       （合计约 420 KB）。phaser / 角色形象 / 战斗2D / 经典2D 这四件套（1467 KB）
+       推迟到玩家真正要玩时再下 —— 按 Netlify 实测的 30 KB/s 算，
+       首屏从 22.5 秒降到约 4 秒。
+
+       ⚠️ 必须**串行**加载，不能并行：
+          引擎壳.js 顶层写着 `class BattleScene extends Phaser.Scene`，
+          这是脚本**解析时**就求值的 —— phaser.min.js 没先执行完，
+          引擎壳.js 会直接抛 ReferenceError。所以下面用 reduce 串成一条链。
+
+       接口（供 js/宿主/ 下的模块调用）：
+         __加载2D引擎()    → Promise；开始加载或复用进行中的加载
+         __2D引擎已就绪()  → boolean
+         __确保2D引擎(cb)  → 已就绪时**同步**回调（调用方行为与优化前一致）；
+                             未就绪时显示等待提示，加载完再回调；
+                             加载失败**也**回调 → 自动降级走文字界面，不会卡死。
+       ============================================================ -->
+  <script>
+  (function () {
+    'use strict';
+
+    // 2D 表现层 17 块（3.1.2：原来那一个 2.6 万行的 战斗2D.js）。
+    // ⚠️ 顺序即依赖：引擎壳 定义 class 与状态容器，其余 16 块挂方法/函数，桥.js 最后装配。
+    // ⚠️ 必须串行：引擎壳 里 `class BattleScene extends Phaser.Scene` 是脚本**解析时**求值的。
+    var FILES = [
+      'vendor/phaser.min.js?v=20261129-312',
+      'js/资源/角色形象.js?v=20261129-312',
+      'js/表现2D/引擎壳.js?v=20261129-312',
+      'js/表现2D/输入.js?v=20261129-312',
+      'js/表现2D/玩家.js?v=20261129-312',
+      'js/表现2D/敌人AI.js?v=20261129-312',
+      'js/表现2D/房间生成.js?v=20261129-312',
+      'js/表现2D/机制.js?v=20261129-312',
+      'js/表现2D/结算.js?v=20261129-312',
+      'js/表现2D/遗物.js?v=20261129-312',
+      'js/表现2D/拾取.js?v=20261129-312',
+      'js/表现2D/HUD.js?v=20261129-312',
+      'js/表现2D/画内面板.js?v=20261129-312',
+      'js/表现2D/特效.js?v=20261129-312',
+      'js/表现2D/相机.js?v=20261129-312',
+      'js/表现2D/场景美术.js?v=20261129-312',
+      'js/表现2D/音频桥.js?v=20261129-312',
+      'js/表现2D/设置与布局.js?v=20261129-312',
+      'js/表现2D/桥.js?v=20261129-312',
+      'js/表现2D/经典2D.js?v=20261129-312'
+    ];
+
+    var 加载中 = null;        // 进行中的 Promise（复用，避免重复下载）
+    var 已就绪 = false;
+
+    function 提示(show) {
+      var el = document.getElementById('lazy2DBootHint');
+      if (!el) return;
+      el.classList.toggle('hidden', !show);
+      var sp = el.querySelector('.trial2d-boot-spinner');
+      if (sp) sp.style.animationPlayState = show ? 'running' : 'paused';
+    }
+
+    function 载入一个(src) {
+      return new Promise(function (resolve) {
+        var s = document.createElement('script');
+        s.src = src;
+        s.async = false;                 // 按插入顺序执行
+        s.onload = function () { resolve(true); };
+        s.onerror = function () {
+          console.error('[2D加载器] 脚本下载失败：' + src);
+          resolve(false);                // 不 reject：把控制权还给调用方去降级
+        };
+        document.head.appendChild(s);
+      });
+    }
+
+    window.__加载2D引擎 = function () {
+      if (加载中) return 加载中;
+      加载中 = FILES.reduce(function (chain, src) {
+        return chain.then(function (ok) {
+          if (ok === false) return false;     // 前面已经挂了，后面不再硬试
+          return 载入一个(src);
+        });
+      }, Promise.resolve(true)).then(function (ok) {
+        已就绪 = (ok !== false) && !!window.经典2D;
+        if (已就绪) {
+          console.log('[2D加载器] 2D 引擎就绪。');
+        } else {
+          加载中 = null;                      // 允许以后重试
+          console.warn('[2D加载器] 2D 引擎未就绪，本次改用文字界面（功能不受影响）。');
+        }
+        return 已就绪;
+      });
+      return 加载中;
+    };
+
+    window.__2D引擎已就绪 = function () { return 已就绪; };
+
+    /**
+     * 「我需要 2D 了」的统一入口。
+     * 已就绪 → 同步回调，调用方的行为与优化前逐字节一致。
+     * 未就绪 → 显示等待提示，下载完再回调；失败也回调（降级文字界面）。
+     */
+    window.__确保2D引擎 = function (cb) {
+      if (typeof cb !== 'function') return;
+      if (已就绪) { cb(); return; }
+
+      提示(true);
+      window.__加载2D引擎().then(function () {
+        提示(false);
+        try {
+          cb();
+        } catch (e) {
+          console.error('[2D加载器] 回调执行出错：', e);
+        }
+      });
+    };
+  })();
+  </script>
+</body>
 </html>
