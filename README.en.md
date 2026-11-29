@@ -35,7 +35,7 @@ There is no bundler, no `npm install` and no CDN. It does not even ship a single
 - **Every sound is synthesised by code** — BGM and SFX are generated live with WebAudio; there is no `.mp3` / `.wav` anywhere in the repo;
 - **The engine is vendored** — `vendor/phaser.min.js`, so the game also runs offline.
 
-The whole game is a pile of static files you can open by double-clicking.
+The whole game is a pile of static files with no build step — but it **must be served over http** (see the launch options below).
 
 ---
 
@@ -186,9 +186,12 @@ npx serve .
 > That matters a lot when debugging on a phone: a plain `http.server` sends no cache headers, browsers then
 > heuristically cache the **HTML**, and you end up chasing "I changed the code but my phone still shows the old build".
 
-### Option 3: just double-click it
+### Why there is no "just double-click it" option
 
-`index.html` in the repo root redirects to `主界面.html`, so double-clicking is enough for a quick look
+Since 3.1.2 the in-game changelog panel `fetch`-es `其他/更新日志.md` (a single source of truth),
+and `file://` blocks `fetch`, the PWA manifest, the fullscreen API and orientation lock.
+So local play **requires a server** — see Option 2. Double-clicking would leave two features broken,
+which is worse than having exactly one correct path
 (PWA and automatic landscape will not work that way).
 
 ### Playing on a phone

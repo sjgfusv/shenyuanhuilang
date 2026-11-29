@@ -118,7 +118,7 @@ function getEncyclopediaData() {
       if (!(window.战斗2D && typeof window.战斗2D.getCodexData === 'function')) {
         return [{
           title: '（进入战斗后可用）',
-          description: '2.9 的地形骨架、机制房、魂晶与怪物节奏说明由 战斗2D.js 的运行时常量生成；进入一局后即可在「地形与机制」里查看。'
+          description: '地形骨架、机制房、魂晶与怪物节奏的说明由 2D 引擎的运行时常量生成；进入一局后即可在「地形与机制」里查看。'
         }];
       }
       try {

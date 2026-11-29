@@ -966,9 +966,9 @@
        首屏从 22.5 秒降到约 4 秒。
 
        ⚠️ 必须**串行**加载，不能并行：
-          战斗2D.js 顶层写着 `class BattleScene extends Phaser.Scene`，
+          引擎壳.js 顶层写着 `class BattleScene extends Phaser.Scene`，
           这是脚本**解析时**就求值的 —— phaser.min.js 没先执行完，
-          战斗2D.js 会直接抛 ReferenceError。所以下面用 reduce 串成一条链。
+          引擎壳.js 会直接抛 ReferenceError。所以下面用 reduce 串成一条链。
 
        接口（供 js/宿主/ 下的模块调用）：
          __加载2D引擎()    → Promise；开始加载或复用进行中的加载

@@ -6,7 +6,7 @@
 事情全部静态验证一遍。浏览器（四套测试台 + 截图）不稳定的日子里，这个脚本至少
 能保证"不会因为尺寸或两边不同源而红"。
 
-跑法：python 其他/_311自检.py
+跑法：python 其他/工具/_311自检.py
 """
 import io
 import os
@@ -19,9 +19,10 @@ try:
 except Exception:
     pass
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ENGINE = os.path.join(ROOT, '战斗2D.js')
-PREVIEW = os.path.join(ROOT, '其他', '游戏素材预览.html')
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# 3.1.2 起 战斗2D.js 拆成 17 块：纹理与背景绘制都在 场景美术.js
+ENGINE = os.path.join(ROOT, 'js', '表现2D', '场景美术.js')
+PREVIEW = os.path.join(ROOT, '其他', '工具', '游戏素材预览.html')
 
 # 尺寸表：尺寸就是碰撞 / 判定，任何一项变了都要在这里红
 EXPECT = {
@@ -116,7 +117,7 @@ def main():
 
     print('\n== 2. 同源块（引擎 -> 预览页）==')
     import subprocess
-    r = subprocess.run([sys.executable, os.path.join(ROOT, '其他', '_311同步素材.py'), '--check'],
+    r = subprocess.run([sys.executable, os.path.join(ROOT, '其他', '工具', '_311同步素材.py'), '--check'],
                        capture_output=True, text=True, encoding='utf-8', errors='replace')
     ok(r.returncode == 0, '所有同源块逐字一致', (r.stdout or '').strip().replace('\n', ' | '))
 

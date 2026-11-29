@@ -2518,7 +2518,7 @@
   };
 
   /** 地平线（纹理坐标）—— 唯一的定义处：底部往上 hPad 像素 */
-  function bgHorizon(size) { return (size && size.h ? size.h : 576) - BG.hPad; }
+function bgHorizon(size) { return (size && size.h ? size.h : 576) - BG.hPad; }
 
   /**
    * 背景纹理尺寸：**按视口分档**（3.1.1 背景清晰度返工）
@@ -2538,7 +2538,7 @@
    *    测试台把画布锁在 1280×720，引擎此时必须选 1280×720。
    * ⚠️ 不传 scene（预览页）→ 1280×720，正好等于测试台视口。
    */
-  function bgSize(scene) {
+function bgSize(scene) {
     var vw = (scene && scene.scale && scene.scale.width) || 1280;
     var vh = (scene && scene.scale && scene.scale.height) || 720;
     // 档位要按"摆放公式实际需要的显示尺寸"选，而不是按视口宽：

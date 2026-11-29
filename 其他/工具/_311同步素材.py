@@ -14,17 +14,18 @@
   5. bgFinish          —— 噪点（纹理像素空间）+ 暗角
 
 用法：
-    python 其他/_311同步素材.py            # 引擎 → 预览页
-    python 其他/_311同步素材.py --check    # 只比对，不写（改完两边没同步会红）
+    python 其他/工具/_311同步素材.py            # 引擎 → 预览页
+    python 其他/工具/_311同步素材.py --check    # 只比对，不写（改完两边没同步会红）
 """
 import io
 import os
 import re
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ENGINE = os.path.join(ROOT, '战斗2D.js')
-PREVIEW = os.path.join(ROOT, '其他', '游戏素材预览.html')
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# 3.1.2 起 战斗2D.js 拆成 17 块：纹理与背景绘制都在 场景美术.js
+ENGINE = os.path.join(ROOT, 'js', '表现2D', '场景美术.js')
+PREVIEW = os.path.join(ROOT, '其他', '工具', '游戏素材预览.html')
 
 # (名字, 起点文本, 收尾方式)  —— 收尾方式：('func', 函数名) 或 ('iife',) 或 ('call',)
 REGIONS = [
